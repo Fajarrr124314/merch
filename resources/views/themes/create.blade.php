@@ -1,0 +1,162 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Tambah Tema Baru')
+@section('header_title', 'Buat Tema Visual Merchandising')
+
+@section('content')
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h3>Formulir Pembuatan Tema Baru</h3>
+        <a href="{{ route('themes.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
+    </div>
+    <div class="card-body">
+        <form action="{{ route('themes.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+
+            <div class="form-group">
+                <label for="name">Nama Tema / Campaign *</label>
+                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Contoh: Autumn Harvest 2026" required>
+                @error('name') <span style="color: var(--danger); font-size: 0.75rem;">{{ $message }}</span> @enderror
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="season">Musim (Season) *</label>
+                    <input type="text" name="season" id="season" class="form-control @error('season') is-invalid @enderror" value="{{ old('season') }}" placeholder="Contoh: Autumn 2026" required>
+                    @error('season') <span style="color: var(--danger); font-size: 0.75rem;">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-group">
+                    <label for="status">Status Awal *</label>
+                    <select name="status" id="status" class="form-control" required>
+                        <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+                        <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Aktif (Gunakan di Toko)</option>
+                        <option value="archived" {{ old('status') == 'archived' ? 'selected' : '' }}>Arsip</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="start_date">Tanggal Mulai *</label>
+                    <input type="date" name="start_date" id="start_date" class="form-control @error('start_date') is-invalid @enderror" value="{{ old('start_date') }}" required>
+                    @error('start_date') <span style="color: var(--danger); font-size: 0.75rem;">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-group">
+                    <label for="end_date">Tanggal Selesai *</label>
+                    <input type="date" name="end_date" id="end_date" class="form-control @error('end_date') is-invalid @enderror" value="{{ old('end_date') }}" required>
+                    @error('end_date') <span style="color: var(--danger); font-size: 0.75rem;">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Deskripsi & Arahan Display</label>
+                <textarea name="description" id="description" class="form-control" placeholder="Tuliskan detail arahan visual merchandising untuk toko, seperti letak fokus gantungan, jenis props gantungan, dll.">{{ old('description') }}</textarea>
+            </div>
+
+            <!-- Interactive Color Palette Selector -->
+            <div class="form-group">
+                <label>Palet Warna Tema (Pilih hingga 5 warna)</label>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                        <input type="color" name="colors[]" value="#0f4c81" style="width: 50px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">Utama</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                        <input type="color" name="colors[]" value="#1d3557" style="width: 50px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">Aksen 1</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                        <input type="color" name="colors[]" value="#a8dadc" style="width: 50px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">Aksen 2</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                        <input type="color" name="colors[]" value="#f1faee" style="width: 50px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">Latar</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                        <input type="color" name="colors[]" value="#e63946" style="width: 50px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); cursor: pointer;">
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">Kontras</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guideline Photo Upload Slot -->
+            <div class="form-group">
+                <label>Foto Panduan Visual Utama</label>
+                <div class="upload-slot" id="uploadSlot" style="padding: 1.5rem;">
+                    <span class="upload-icon">&#8679;</span>
+                    <h4>Klik atau seret file gambar panduan di sini</h4>
+                    <p>Mendukung PNG, JPG, JPEG (Max 5MB)</p>
+                    <input type="file" name="guideline_image" id="guideline_image" accept="image/*" onchange="previewImage(this)">
+                </div>
+                <div id="imagePreviewContainer" style="display: none; margin-top: 1rem; text-align: center; position: relative;">
+                    <img id="preview" src="#" alt="Preview Guideline" class="uploaded-preview-img" style="max-height: 250px; width: auto; max-width: 100%;">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removePreview()" style="position: absolute; top: 10px; right: 10px; padding: 0.25rem 0.5rem;">Hapus Gambar</button>
+                </div>
+            </div>
+
+            <!-- Target Branch Selection -->
+            <div class="form-group" style="background-color: #f8fafc; border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                <label style="font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 0.75rem;">Sasaran Cabang Toko</label>
+                
+                <div style="margin-bottom: 0.75rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; cursor: pointer;">
+                        <input type="checkbox" id="checkbox_all_branches" name="target_branches[]" value="all" checked onchange="toggleBranchCheckboxes(this)">
+                        Terapkan ke Semua Cabang
+                    </label>
+                </div>
+
+                <div id="branch_checkboxes_container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: none;">
+                    @foreach($branches as $branch)
+                        <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem;">
+                            <input type="checkbox" class="branch-checkbox" name="target_branches[]" value="{{ $branch->store_name }}">
+                            {{ $branch->store_name }}
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                <a href="{{ route('themes.index') }}" class="btn btn-secondary">Batal</a>
+                <button type="submit" class="btn btn-primary">Simpan Tema</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+    function toggleBranchCheckboxes(allCheckbox) {
+        const container = document.getElementById('branch_checkboxes_container');
+        const checkboxes = document.querySelectorAll('.branch-checkbox');
+        
+        if (allCheckbox.checked) {
+            container.style.display = 'none';
+            checkboxes.forEach(cb => cb.checked = false);
+        } else {
+            container.style.display = 'grid';
+        }
+    }
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                document.getElementById('preview').src = e.target.result;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+                document.getElementById('uploadSlot').style.display = 'none';
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function removePreview() {
+        document.getElementById('guideline_image').value = "";
+        document.getElementById('imagePreviewContainer').style.display = 'none';
+        document.getElementById('uploadSlot').style.display = 'block';
+    }
+</script>
+@endsection
