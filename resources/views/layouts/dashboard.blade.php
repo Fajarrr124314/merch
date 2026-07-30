@@ -177,9 +177,15 @@
                     <span class="badge-store">
                         {{ Auth::user()->isAdmin() ? 'Pusat VM' : Auth::user()->store_name }}
                     </span>
-                    <a href="{{ route('login') }}" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">
-                        Switch Role
-                    </a>
+                    <form action="{{ route('logout') }}" method="POST" style="margin: 0; display: inline-flex;">
+                        @csrf
+                        <button type="submit" class="btn btn-danger btn-sm" style="font-size: 0.75rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; font-weight: 600;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                                <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+                            </svg>
+                            Keluar
+                        </button>
+                    </form>
                 </div>
             </div>
 

@@ -22,31 +22,10 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'admin',
             'store_name' => null,
+            'pin' => '123456',
         ]);
 
-        User::create([
-            'name' => 'Staf Bandung',
-            'email' => 'bandung@merchcontrol.id',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-            'store_name' => 'Toko Bandung',
-        ]);
 
-        User::create([
-            'name' => 'Staf Jakarta',
-            'email' => 'jakarta@merchcontrol.id',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-            'store_name' => 'Toko Jakarta',
-        ]);
-
-        User::create([
-            'name' => 'Staf Surabaya',
-            'email' => 'surabaya@merchcontrol.id',
-            'password' => Hash::make('password'),
-            'role' => 'staff',
-            'store_name' => 'Toko Surabaya',
-        ]);
 
         User::create([
             'name' => 'Staf Karawang',
@@ -54,6 +33,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Karawang',
+            'pin' => '444444',
         ]);
 
         User::create([
@@ -62,6 +42,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Purwakarta',
+            'pin' => '555555',
         ]);
 
         User::create([
@@ -70,6 +51,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Cikampek',
+            'pin' => '666666',
         ]);
 
         User::create([
@@ -78,6 +60,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Lembang',
+            'pin' => '777777',
         ]);
 
         User::create([
@@ -86,6 +69,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Pamanukan',
+            'pin' => '888888',
         ]);
 
         User::create([
@@ -94,6 +78,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Patrol',
+            'pin' => '999999',
         ]);
 
         User::create([
@@ -102,6 +87,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Yogya Grand Subang',
+            'pin' => '121212',
         ]);
 
         User::create([
@@ -110,6 +96,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Griya Subang',
+            'pin' => '343434',
         ]);
 
         User::create([
@@ -118,6 +105,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role' => 'staff',
             'store_name' => 'Griya Lembang',
+            'pin' => '565656',
         ]);
 
         // Seeding Themes

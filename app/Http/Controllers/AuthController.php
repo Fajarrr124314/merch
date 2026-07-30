@@ -26,12 +26,17 @@ class AuthController extends Controller
     public function loginBypass(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email'
+            'email' => 'required|email|exists:users,email',
+            'pin' => 'required|string',
         ]);
 
         $user = User::where('email', $request->email)->first();
 
         if ($user) {
+            if ($user->pin !== $request->pin) {
+                return redirect()->back()->with('error', 'PIN salah! Silakan coba lagi.');
+            }
+
             Auth::login($user);
             return redirect()->route('dashboard')->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
