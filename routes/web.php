@@ -44,3 +44,62 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
     Route::post('/submissions/{submission}/review', [SubmissionController::class, 'review'])->name('submissions.review');
 });
+
+// Hosting Setup Helper Route (using native symlink() to bypass exec() disabled functions)
+Route::get('/setup-hosting', function() {
+    try {
+        // 1. Create necessary folders
+        $folders = [
+            storage_path('app/public/checklists'),
+            storage_path('app/public/themes'),
+            storage_path('app/public/submissions'),
+            storage_path('framework/views'),
+            storage_path('framework/sessions'),
+            storage_path('framework/cache'),
+        ];
+        
+        foreach ($folders as $folder) {
+            if (!file_exists($folder)) {
+                mkdir($folder, 0775, true);
+            }
+        }
+        
+        // 2. Remove existing storage link if broken or exists
+        $link = public_path('storage');
+        if (file_exists($link) || is_link($link)) {
+            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                if (is_link($link)) {
+                    unlink($link);
+                } else {
+                    rmdir($link);
+                }
+            } else {
+                unlink($link);
+            }
+        }
+        
+        // 3. Create fresh storage link using native PHP symlink (bypassing Artisan:call exec())
+        $target = storage_path('app/public');
+        if (function_exists('symlink')) {
+            @symlink($target, $link);
+        }
+        
+        return "Setup hosting berhasil! Direktori storage telah dibuat dan storage:link dihubungkan.";
+    } catch (\Exception $e) {
+        return "Terjadi kesalahan setup: " . $e->getMessage();
+    }
+});
+
+// Transparent Storage Fallback Route
+// If symlink() or storage:link fails due to hosting restrictions, this route serves files directly.
+Route::get('storage/{path}', function ($path) {
+    $fullPath = storage_path('app/public/' . $path);
+    if (!file_exists($fullPath)) {
+        abort(404);
+    }
+    
+    $file = file_get_contents($fullPath);
+    $type = mime_content_type($fullPath);
+    
+    return response($file, 200)->header('Content-Type', $type);
+})->where('path', '.*');

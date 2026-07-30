@@ -77,14 +77,14 @@
                                     <div style="position: relative; border-radius: var(--radius-sm); overflow: hidden; height: 120px; border: 1px solid var(--border-color); group">
                                         <img src="{{ asset('storage/' . $item->photo_path) }}" alt="Bukti Foto" style="width: 100%; height: 100%; object-fit: cover;">
                                         
-                                        <!-- Overlay Change Photo -->
+                                         <!-- Overlay Change Photo -->
                                         <label style="position: absolute; inset: 0; background-color: rgba(15, 81, 130, 0.75); color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.2s; cursor: pointer; font-size: 0.8rem; font-weight: 700; gap: 4px;" class="upload-overlay">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                                                 <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
                                                 <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/>
                                             </svg>
                                             Ubah Foto Bukti
-                                            <input type="file" name="photo" accept="image/*" onchange="this.form.submit()" style="display: none;">
+                                            <input type="file" name="photo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display: none;">
                                         </label>
                                     </div>
                                 @else
@@ -96,7 +96,7 @@
                                         </svg>
                                         <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">Unggah Bukti Foto</span>
                                         <span style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">JPEG, PNG maks 5MB</span>
-                                        <input type="file" name="photo" accept="image/*" onchange="this.form.submit()" style="display: none;">
+                                        <input type="file" name="photo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display: none;">
                                     </label>
                                 @endif
                             </form>
