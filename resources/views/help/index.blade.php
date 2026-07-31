@@ -129,9 +129,11 @@
                         Scan QR Code atau klik tombol di bawah untuk terhubung langsung via WhatsApp dengan Tim Visual Merchandising.
                     </p>
 
-                    <!-- LIVE QR CODE EMBED -->
+                    <!-- LIVE QR CODE EMBED (LOCAL STATIC ASSET - WORKS OFFLINE & ONLINE) -->
                     <div style="background: #ffffff; padding: 1rem; border-radius: var(--radius-md); display: inline-block; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); margin-bottom: 1rem;">
-                        <img src="{{ $contactInfo['qr_code_url'] }}" alt="QR Code WhatsApp Support VM" width="160" height="160" style="display: block; border-radius: 8px;">
+                        <a href="{{ $contactInfo['whatsapp_url'] }}" target="_blank" title="Klik untuk Buka Chat WhatsApp Direct">
+                            <img src="{{ $contactInfo['qr_code_url'] }}" alt="QR Code WhatsApp Support VM" width="160" height="160" style="display: block; border-radius: 8px; margin: 0 auto;">
+                        </a>
                     </div>
 
                     <div style="margin-bottom: 1.25rem;">

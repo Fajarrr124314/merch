@@ -8,12 +8,14 @@ class HelpController extends Controller
 {
     public function index()
     {
+        $waLink = 'https://api.whatsapp.com/send?phone=62895806317711&text=Halo%20Tim%20Visual%20Merchandising%20YKR%2C%20saya%20ingin%20bertanya%20mengenai%20MerchControl...';
+
         $contactInfo = [
             'whatsapp_display' => '0895-8063-17711',
             'whatsapp_number' => '62895806317711',
-            'whatsapp_url' => 'https://wa.me/62895806317711?text=Halo%20Tim%20Visual%20Merchandising%20YKR%2C%20saya%20ingin%20bertanya%20mengenai%20MerchControl...',
+            'whatsapp_url' => $waLink,
             'email' => 'visualmerchandisingykr@gmail.com',
-            'qr_code_url' => 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' . urlencode('https://wa.me/62895806317711?text=Halo%20Tim%20Visual%20Merchandising%20YKR'),
+            'qr_code_url' => asset('demo/qr-whatsapp.png'),
         ];
 
         $faqs = [

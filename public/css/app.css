@@ -2871,3 +2871,13 @@ body.dark-mode .faq-answer-box {
         font-size: 0.85rem !important;
     }
 }
+
+/* FOOTER DARK MODE STYLES */
+body.dark-mode footer {
+    border-top-color: #263859 !important;
+    color: #94a3b8 !important;
+}
+
+body.dark-mode footer strong {
+    color: #38bdf8 !important;
+}

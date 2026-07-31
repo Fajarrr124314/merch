@@ -293,6 +293,16 @@
                 @endif
 
                 @yield('content')
+
+                <!-- APP MAIN FOOTER -->
+                <footer style="margin-top: 3rem; padding: 1.5rem 0 1rem 0; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;">
+                    <div>
+                        &copy; 2026 <strong style="color: var(--primary-dark); font-weight: 700;">Visual Merchandising YKR</strong> &bull; All Rights Reserved
+                    </div>
+                    <div style="font-size: 0.78rem; opacity: 0.85;">
+                        MerchControl &bull; Sistem Monitoring &amp; Evaluasi Visual Merchandising Toko Cabang
+                    </div>
+                </footer>
             </div>
         </main>
     </div>
