@@ -18,20 +18,34 @@
         $completionPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
     @endphp
     
-    <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); color: white;">
-        <div class="card-body" style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <span class="badge" style="background-color: rgba(255,255,255,0.2); color: white; margin-bottom: 0.5rem;">TEMA SAAT INI: {{ $activeTheme->name }}</span>
-                <h2 style="margin: 0; font-size: 1.5rem; font-family: 'Outfit', sans-serif;">Kemajuan Checklist VM Toko Anda</h2>
-                <p style="margin: 0.25rem 0 0 0; opacity: 0.8; font-size: 0.9rem;">Selesaikan tugas checklist di bawah dan unggah foto sebagai bukti pengerjaan.</p>
+    <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #0f5182 0%, #1e3a8a 100%); color: #ffffff !important; border: none; box-shadow: 0 4px 14px rgba(15, 81, 130, 0.25); overflow: hidden;">
+        <div class="card-body" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span class="badge" style="background-color: rgba(255,255,255,0.2); color: #ffffff !important; margin-bottom: 0.5rem; border: 1px solid rgba(255,255,255,0.3); font-weight: 600;">
+                        TEMA SAAT INI: {{ $activeTheme->name }}
+                    </span>
+                    <h2 style="margin: 0.5rem 0 0 0; font-size: 1.5rem; font-family: 'Outfit', sans-serif; color: #ffffff !important;">
+                        Kemajuan Checklist VM Toko Anda
+                    </h2>
+                    <p style="margin: 0.35rem 0 0 0; color: #ffffff !important; opacity: 0.9; font-size: 0.9rem;">
+                        Selesaikan tugas checklist di bawah dan unggah foto sebagai bukti pengerjaan.
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 2.5rem; font-weight: 800; font-family: 'Outfit', sans-serif; color: #ffffff !important; line-height: 1;">
+                        {{ $completionPercent }}%
+                    </div>
+                    <div style="font-size: 0.85rem; color: #ffffff !important; opacity: 0.95; margin-top: 4px;">
+                        {{ $completedTasks }} dari {{ $totalTasks }} Tugas Selesai
+                    </div>
+                </div>
             </div>
-            <div style="text-align: right;">
-                <div style="font-size: 2.25rem; font-weight: 800; font-family: 'Outfit', sans-serif;">{{ $completionPercent }}%</div>
-                <div style="font-size: 0.85rem; opacity: 0.9;">{{ $completedTasks }} dari {{ $totalTasks }} Tugas Selesai</div>
+
+            <!-- GRAFIK BATANG PROGRESS BAR -->
+            <div style="margin-top: 1.25rem; width: 100%; background-color: rgba(255,255,255,0.2); height: 12px; border-radius: 6px; overflow: hidden; position: relative;">
+                <div style="width: {{ $completionPercent }}%; height: 100%; background: linear-gradient(90deg, #10b981 0%, #34d399 100%); border-radius: 6px; transition: width 0.5s ease;"></div>
             </div>
-        </div>
-        <div style="width: 100%; height: 6px; background-color: rgba(255,255,255,0.15); overflow: hidden;">
-            <div style="width: {{ $completionPercent }}%; height: 100%; background-color: var(--success); transition: width 0.3s ease;"></div>
         </div>
     </div>
 
@@ -58,10 +72,10 @@
                                        onchange="this.form.submit()">
                             </form>
                             <div>
-                                <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; color: var(--primary-dark); margin: 0 0 0.25rem 0; text-decoration: {{ $item->is_completed ? 'line-through' : 'none' }}; opacity: {{ $item->is_completed ? 0.7 : 1 }};">
+                                <h4 style="margin: 0; font-size: 1.05rem; font-family: 'Outfit', sans-serif; color: var(--primary-dark);">
                                     {{ $item->template->task_name }}
-                                </h3>
-                                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
+                                </h4>
+                                <p style="margin: 0.35rem 0 0 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
                                     {{ $item->template->description ?: 'Tidak ada instruksi tambahan.' }}
                                 </p>
                             </div>
@@ -75,7 +89,7 @@
                                 
                                 @if($item->photo_path)
                                     <div style="position: relative; border-radius: var(--radius-sm); overflow: hidden; height: 120px; border: 1px solid var(--border-color); group">
-                                        <img src="{{ asset('storage/' . $item->photo_path) }}" alt="Bukti Foto" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <img src="{{ picture_url($item->photo_path) }}" alt="Bukti Foto" style="width: 100%; height: 100%; object-fit: cover;">
                                         
                                          <!-- Overlay Change Photo -->
                                         <label style="position: absolute; inset: 0; background-color: rgba(15, 81, 130, 0.75); color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.2s; cursor: pointer; font-size: 0.8rem; font-weight: 700; gap: 4px;" class="upload-overlay">
@@ -84,7 +98,7 @@
                                                 <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/>
                                             </svg>
                                             Ubah Foto Bukti
-                                            <input type="file" name="photo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display: none;">
+                                            <input type="file" name="photo" accept="image/*" onchange="safeSubmitUpload(this)" style="display: none;">
                                         </label>
                                     </div>
                                 @else
@@ -96,7 +110,7 @@
                                         </svg>
                                         <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">Unggah Bukti Foto</span>
                                         <span style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">JPEG, PNG maks 5MB</span>
-                                        <input type="file" name="photo" accept="image/*" capture="environment" onchange="this.form.submit()" style="display: none;">
+                                        <input type="file" name="photo" accept="image/*" onchange="safeSubmitUpload(this)" style="display: none;">
                                     </label>
                                 @endif
                             </form>
@@ -108,6 +122,32 @@
         @endif
     </div>
 @endif
+
+<script>
+    function safeSubmitUpload(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const maxSize = 5 * 1024 * 1024; // 5MB in Bytes
+
+            if (file.size > maxSize) {
+                const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                alert('⚠️ Peringatan Ukuran Foto:\n\nFoto yang Anda pilih berukuran ' + fileSizeMB + ' MB, melebihi batas maksimal 5 MB.\n\nHarap kompres foto atau pilih file lain dengan ukuran maksimal 5 MB.');
+                input.value = '';
+                return false;
+            }
+
+            const form = input.form;
+            const parentLabel = input.closest('label');
+            if (parentLabel) {
+                parentLabel.style.opacity = '0.5';
+                parentLabel.style.pointerEvents = 'none';
+            }
+            setTimeout(function() {
+                form.submit();
+            }, 150);
+        }
+    }
+</script>
 
 <style>
     .upload-zone:hover {

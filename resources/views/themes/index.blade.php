@@ -35,10 +35,11 @@
                         @foreach($themes as $theme)
                             <tr>
                                 <td>
-                                    @if($theme->guideline_image)
-                                        <img src="{{ asset($theme->guideline_image) }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-                                    @elseif(str_starts_with($theme->guideline_image ?? '', 'guidelines/'))
-                                        <img src="{{ asset('storage/' . $theme->guideline_image) }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                                    @php
+                                        $imgPath = picture_url($theme->guideline_image);
+                                    @endphp
+                                    @if(!empty($imgPath))
+                                        <img src="{{ $imgPath }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
                                     @else
                                         <div style="width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; background-color: var(--bg-main); border-radius: var(--radius-sm); color: var(--text-muted); font-size: 0.75rem; font-weight: 500; border: 1px dashed var(--border-color);">
                                             No Image
@@ -73,7 +74,7 @@
                                 <td>
                                     <div style="display: flex; gap: 0.5rem;">
                                         <a href="{{ route('themes.edit', $theme->id) }}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.6rem;">Edit</a>
-                                        <form action="{{ route('themes.destroy', $theme->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tema ini?')">
+                                        <form action="{{ route('themes.destroy', $theme->id) }}" method="POST" onsubmit="return showConfirmModal(this, 'Hapus Tema Display', 'Apakah Anda yakin ingin menghapus tema {{ addslashes($theme->name) }}? Data panduan tema akan terhapus.')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.4rem 0.6rem;">Hapus</button>

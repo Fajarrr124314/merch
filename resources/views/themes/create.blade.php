@@ -96,7 +96,7 @@
             </div>
 
             <!-- Target Branch Selection -->
-            <div class="form-group" style="background-color: #f8fafc; border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+            <div class="form-group branch-target-box" style="padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
                 <label style="font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 0.75rem;">Sasaran Cabang Toko</label>
                 
                 <div style="margin-bottom: 0.75rem;">

@@ -82,7 +82,7 @@
                 
                 @php
                     $hasImg = !empty($theme->guideline_image);
-                    $imgPath = $hasImg ? (str_starts_with($theme->guideline_image, 'guidelines/') ? asset('storage/' . $theme->guideline_image) : asset($theme->guideline_image)) : '#';
+                    $imgPath = $hasImg ? picture_url($theme->guideline_image) : '#';
                 @endphp
 
                 <div class="upload-slot" id="uploadSlot" style="padding: 1.5rem; display: {{ $hasImg ? 'none' : 'block' }};">
@@ -103,7 +103,7 @@
                 $isAll = empty($theme->target_branches) || in_array('all', $theme->target_branches);
                 $targeted = $theme->target_branches ?? [];
             @endphp
-            <div class="form-group" style="background-color: #f8fafc; border: 1px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+            <div class="form-group branch-target-box" style="padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
                 <label style="font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 0.75rem;">Sasaran Cabang Toko</label>
                 
                 <div style="margin-bottom: 0.75rem;">

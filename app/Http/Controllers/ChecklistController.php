@@ -173,7 +173,10 @@ class ChecklistController extends Controller
         $request->validate([
             'store_checklist_id' => 'required|exists:store_checklists,id',
             'is_completed' => 'nullable|boolean',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        ], [
+            'photo.max' => 'Ukuran foto bukti tidak boleh lebih dari 5 MB. Harap kompres atau pilih foto dengan ukuran maksimal 5 MB.',
+            'photo.image' => 'File foto harus berupa gambar (JPG, PNG, WEBP).',
         ]);
 
         $item = StoreChecklist::findOrFail($request->store_checklist_id);
@@ -188,18 +191,28 @@ class ChecklistController extends Controller
         // Handle checkbox completion
         $data['is_completed'] = $request->has('is_completed') ? (bool) $request->is_completed : false;
 
-        // Handle file upload
-        if ($request->hasFile('photo')) {
-            // Delete old photo if exists
-            if ($item->photo_path) {
-                Storage::disk('public')->delete($item->photo_path);
-            }
+        // Handle file upload safely
+        if ($request->hasFile('photo') && $request->file('photo')->isValid()) {
+            try {
+                // Ensure target directory exists
+                $targetDir = storage_path('app/public/checklists');
+                if (!file_exists($targetDir)) {
+                    mkdir($targetDir, 0775, true);
+                }
 
-            $path = $request->file('photo')->store('checklists', 'public');
-            $data['photo_path'] = $path;
-            
-            // Auto complete task when uploading a photo
-            $data['is_completed'] = true;
+                // Delete old photo if exists
+                if ($item->photo_path && Storage::disk('public')->exists($item->photo_path)) {
+                    Storage::disk('public')->delete($item->photo_path);
+                }
+
+                $path = $request->file('photo')->store('checklists', 'public');
+                $data['photo_path'] = $path;
+                
+                // Auto complete task when uploading a photo
+                $data['is_completed'] = true;
+            } catch (\Throwable $e) {
+                return redirect()->back()->with('error', 'Gagal mengunggah gambar: ' . $e->getMessage());
+            }
         }
 
         $item->update($data);

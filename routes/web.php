@@ -7,6 +7,8 @@ use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ChecklistController;
+use App\Http\Controllers\VmPropController;
+use App\Http\Controllers\HelpController;
 
 // Guest Routes
 Route::get('/', function () {
@@ -21,6 +23,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
+    // Theme Archive & Historical Reports
+    Route::get('/archives', [\App\Http\Controllers\ArchiveController::class, 'index'])->name('archives.index');
+    Route::get('/archives/{theme}', [\App\Http\Controllers\ArchiveController::class, 'show'])->name('archives.show');
+    Route::get('/archives/{theme}/export-csv', [\App\Http\Controllers\ArchiveController::class, 'exportCsv'])->name('archives.export-csv');
+    Route::get('/archives/{theme}/print', [\App\Http\Controllers\ArchiveController::class, 'printReport'])->name('archives.print');
+
     // Theme Management
     Route::resource('themes', ThemeController::class)->except(['show']);
     Route::post('/themes/{theme}/quick-update-banner', [ThemeController::class, 'quickUpdateBanner'])->name('themes.quick-update-banner');
@@ -43,6 +51,16 @@ Route::middleware(['auth'])->group(function () {
     // Store Submission Routes
     Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
     Route::post('/submissions/{submission}/review', [SubmissionController::class, 'review'])->name('submissions.review');
+
+    // VM Props & Fixtures Inventory Routes
+    Route::get('/props', [VmPropController::class, 'index'])->name('props.index');
+    Route::post('/props', [VmPropController::class, 'store'])->name('props.store');
+    Route::put('/props/{prop}', [VmPropController::class, 'update'])->name('props.update');
+    Route::delete('/props/{prop}', [VmPropController::class, 'destroy'])->name('props.destroy');
+    Route::post('/props/inventory', [VmPropController::class, 'updateInventory'])->name('props.inventory.update');
+
+    // Pusat Bantuan & FAQ Support Route
+    Route::get('/help', [HelpController::class, 'index'])->name('help.index');
 });
 
 // Hosting Setup Helper Route (using native symlink() to bypass exec() disabled functions)
@@ -51,11 +69,14 @@ Route::get('/setup-hosting', function() {
         // 1. Create necessary folders
         $folders = [
             storage_path('app/public/checklists'),
+            storage_path('app/public/guidelines'),
             storage_path('app/public/themes'),
             storage_path('app/public/submissions'),
             storage_path('framework/views'),
             storage_path('framework/sessions'),
             storage_path('framework/cache'),
+            storage_path('framework/cache/data'),
+            base_path('bootstrap/cache'),
         ];
         
         foreach ($folders as $folder) {
@@ -69,37 +90,51 @@ Route::get('/setup-hosting', function() {
         if (file_exists($link) || is_link($link)) {
             if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
                 if (is_link($link)) {
-                    unlink($link);
+                    @unlink($link);
                 } else {
-                    rmdir($link);
+                    @rmdir($link);
                 }
             } else {
-                unlink($link);
+                @unlink($link);
             }
         }
         
-        // 3. Create fresh storage link using native PHP symlink (bypassing Artisan:call exec())
+        // 3. Create fresh storage link using native PHP symlink
         $target = storage_path('app/public');
+        $linked = false;
         if (function_exists('symlink')) {
-            @symlink($target, $link);
+            $linked = @symlink($target, $link);
         }
         
-        return "Setup hosting berhasil! Direktori storage telah dibuat dan storage:link dihubungkan.";
+        return "Setup hosting berhasil! Direktori storage telah disiapkan" . ($linked ? " dan link symbolic berhasil dibuat." : " (menggunakan fallback route otomatis untuk penyajian file foto).");
     } catch (\Exception $e) {
         return "Terjadi kesalahan setup: " . $e->getMessage();
     }
 });
 
 // Transparent Storage Fallback Route
-// If symlink() or storage:link fails due to hosting restrictions, this route serves files directly.
+// Serves files directly if storage:link fails or if redundant 'storage/' prefixes exist
 Route::get('storage/{path}', function ($path) {
-    $fullPath = storage_path('app/public/' . $path);
-    if (!file_exists($fullPath)) {
-        abort(404);
+    $cleanPath = preg_replace('#^(storage/|public/)+#i', '', $path);
+
+    // 1. Check storage/app/public/
+    $fullPath = storage_path('app/public/' . $cleanPath);
+    if (file_exists($fullPath) && is_file($fullPath)) {
+        return response()->file($fullPath);
     }
-    
-    $file = file_get_contents($fullPath);
-    $type = mime_content_type($fullPath);
-    
-    return response($file, 200)->header('Content-Type', $type);
+
+    // 2. Check public/ (e.g. demo images)
+    $publicPath = public_path($cleanPath);
+    if (file_exists($publicPath) && is_file($publicPath)) {
+        return response()->file($publicPath);
+    }
+
+    // 3. Check storage/app/
+    $rawStoragePath = storage_path('app/' . $cleanPath);
+    if (file_exists($rawStoragePath) && is_file($rawStoragePath)) {
+        return response()->file($rawStoragePath);
+    }
+
+    return response('File foto tidak ditemukan di lokasi server: ' . $path, 404);
 })->where('path', '.*');
+

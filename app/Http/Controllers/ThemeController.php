@@ -163,19 +163,28 @@ class ThemeController extends Controller
         $this->checkAdmin();
         
         $request->validate([
-            'guideline_image' => 'required|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'guideline_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
         ]);
 
-        if ($request->hasFile('guideline_image')) {
-            // Delete old image if exists
-            if ($theme->guideline_image) {
-                Storage::disk('public')->delete($theme->guideline_image);
+        if ($request->hasFile('guideline_image') && $request->file('guideline_image')->isValid()) {
+            try {
+                $targetDir = storage_path('app/public/guidelines');
+                if (!file_exists($targetDir)) {
+                    mkdir($targetDir, 0775, true);
+                }
+
+                // Delete old image if exists
+                if ($theme->guideline_image && Storage::disk('public')->exists($theme->guideline_image)) {
+                    Storage::disk('public')->delete($theme->guideline_image);
+                }
+
+                $path = $request->file('guideline_image')->store('guidelines', 'public');
+                $theme->update(['guideline_image' => $path]);
+
+                return redirect()->route('dashboard')->with('success', 'Banner panduan tema "' . $theme->name . '" berhasil diperbarui!');
+            } catch (\Throwable $e) {
+                return redirect()->route('dashboard')->with('error', 'Gagal memperbarui banner panduan: ' . $e->getMessage());
             }
-
-            $path = $request->file('guideline_image')->store('guidelines', 'public');
-            $theme->update(['guideline_image' => $path]);
-
-            return redirect()->route('dashboard')->with('success', 'Banner panduan tema "' . $theme->name . '" berhasil diperbarui!');
         }
 
         return redirect()->route('dashboard')->with('error', 'Gagal memperbarui banner panduan.');

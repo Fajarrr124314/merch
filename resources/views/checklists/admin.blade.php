@@ -24,9 +24,9 @@
                     </div>
 
                     <!-- Target Branch Selection -->
-                    <div class="form-group" style="background-color: #f8fafc; border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md); margin-top: 1rem; margin-bottom: 1.5rem;">
-                        <label style="font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 0.5rem;">Sasaran Cabang Toko</label>
-                        <div style="margin-bottom: 0.5rem;">
+                    <div class="branch-target-box" style="padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+                        <span class="info-label" style="display: block; margin-bottom: 0.4rem; font-weight: 700; color: var(--primary-dark);">Sasaran Cabang Toko</span>
+                        <div>
                             <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
                                 <input type="checkbox" id="checkbox_all_branches" name="target_branches[]" value="all" checked onchange="toggleBranchCheckboxes(this)">
                                 Terapkan ke Semua Cabang
@@ -57,7 +57,7 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                         @foreach($templates as $template)
-                            <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; box-shadow: var(--shadow-sm); transition: transform 0.2s;" class="task-box-item">
+                            <div class="task-box-item" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; box-shadow: var(--shadow-sm); transition: transform 0.2s;">
                                 <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
                                     <span style="display: inline-flex; width: 24px; height: 24px; background-color: var(--primary-light); color: var(--primary); border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; margin-top: 2px; flex-shrink: 0;">
                                         &check;
@@ -81,7 +81,7 @@
                                     </div>
                                 </div>
                                 
-                                <form action="{{ route('checklists.templates.destroy', $template->id) }}" method="POST" onsubmit="return confirm('Hapus tugas checklist ini?')" style="margin: 0; flex-shrink: 0;">
+                                <form action="{{ route('checklists.templates.destroy', $template->id) }}" method="POST" onsubmit="return showConfirmModal(this, 'Hapus Tugas Checklist', 'Apakah Anda yakin ingin menghapus tugas {{ addslashes($template->task_name) }}? Master checklist ini akan dihapus dari seluruh toko.')" style="margin: 0; flex-shrink: 0;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.7rem; border-radius: var(--radius-sm);">Hapus</button>
@@ -111,7 +111,7 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
                         @foreach($storeSubmissions as $sub)
-                            <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div class="checklist-branch-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                                     <h4 style="color: var(--primary-dark); font-family: 'Outfit', sans-serif; font-size: 1.1rem; margin: 0;">{{ $sub['store']->store_name }}</h4>
                                     <span style="font-size: 0.9rem; font-weight: 700; color: var(--primary);">{{ $sub['completed_count'] }}/{{ $sub['total_count'] }} Terpenuhi ({{ $sub['percent'] }}%)</span>
@@ -179,13 +179,11 @@
         } else {
             sub.checklists.forEach(item => {
                 const card = document.createElement('div');
+                card.className = 'modal-task-detail-card';
                 card.style.display = 'grid';
                 card.style.gridTemplateColumns = '3fr 2fr';
                 card.style.gap = '1.5rem';
                 card.style.padding = '1.25rem';
-                card.style.backgroundColor = '#f8fafc';
-                card.style.border = '1px solid var(--border-color)';
-                card.style.borderRadius = 'var(--radius-md)';
                 card.style.alignItems = 'center';
 
                 // Left Info Box
@@ -214,17 +212,19 @@
 
                 // Right Photo Upload Box
                 const rightDiv = document.createElement('div');
+                rightDiv.className = 'modal-task-photo-box';
                 rightDiv.style.display = 'flex';
                 rightDiv.style.justifyContent = 'center';
                 rightDiv.style.alignItems = 'center';
                 rightDiv.style.height = '110px';
-                rightDiv.style.border = '1px dashed var(--border-color)';
                 rightDiv.style.borderRadius = 'var(--radius-sm)';
                 rightDiv.style.overflow = 'hidden';
-                rightDiv.style.backgroundColor = '#ffffff';
 
                 if (item.photo_path) {
-                    let imgUrl = assetBaseUrl + 'storage/' + item.photo_path;
+                    let cleanPath = item.photo_path.replace(/^(storage\/|public\/)+/i, '');
+                    let imgUrl = (cleanPath.startsWith('demo/') || cleanPath.startsWith('http://') || cleanPath.startsWith('https://'))
+                        ? (cleanPath.startsWith('http') ? cleanPath : assetBaseUrl + cleanPath)
+                        : assetBaseUrl + 'storage/' + cleanPath;
                     rightDiv.innerHTML = `<img src="${imgUrl}" alt="Checklist Photo" style="width: 100%; height: 100%; object-fit: cover; cursor: zoom-in;" onclick="zoomImage('${imgUrl}')">`;
                 } else {
                     rightDiv.innerHTML = '<span style="font-size: 0.8rem; color: var(--text-muted); padding: 0.5rem; text-align: center;">Belum Ada Foto Unggahan</span>';

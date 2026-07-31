@@ -17,10 +17,15 @@ class SubmissionController extends Controller
     {
         $request->validate([
             'theme_id' => 'required|exists:themes,id',
-            'photo_window' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-            'photo_mannequin' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-            'photo_shelf' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-            'photo_focal_point' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'photo_window' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'photo_mannequin' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'photo_shelf' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'photo_focal_point' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        ], [
+            'photo_window.max' => 'Ukuran foto Window Display melebihi 5 MB. Maksimal ukuran foto adalah 5 MB.',
+            'photo_mannequin.max' => 'Ukuran foto Mannequin melebihi 5 MB. Maksimal ukuran foto adalah 5 MB.',
+            'photo_shelf.max' => 'Ukuran foto Wall & Shelf melebihi 5 MB. Maksimal ukuran foto adalah 5 MB.',
+            'photo_focal_point.max' => 'Ukuran foto Focal Point & POSM melebihi 5 MB. Maksimal ukuran foto adalah 5 MB.',
         ]);
 
         $user = Auth::user();
@@ -42,33 +47,42 @@ class SubmissionController extends Controller
             'status' => 'pending', // Reset status to pending on new/updated submission
         ];
 
-        // Process uploads
-        if ($request->hasFile('photo_window')) {
-            if ($submission && $submission->photo_window) {
-                Storage::disk('public')->delete($submission->photo_window);
-            }
-            $data['photo_window'] = $request->file('photo_window')->store('submissions', 'public');
+        // Process uploads safely
+        $targetDir = storage_path('app/public/submissions');
+        if (!file_exists($targetDir)) {
+            mkdir($targetDir, 0775, true);
         }
 
-        if ($request->hasFile('photo_mannequin')) {
-            if ($submission && $submission->photo_mannequin) {
-                Storage::disk('public')->delete($submission->photo_mannequin);
+        try {
+            if ($request->hasFile('photo_window') && $request->file('photo_window')->isValid()) {
+                if ($submission && $submission->photo_window && Storage::disk('public')->exists($submission->photo_window)) {
+                    Storage::disk('public')->delete($submission->photo_window);
+                }
+                $data['photo_window'] = $request->file('photo_window')->store('submissions', 'public');
             }
-            $data['photo_mannequin'] = $request->file('photo_mannequin')->store('submissions', 'public');
-        }
 
-        if ($request->hasFile('photo_shelf')) {
-            if ($submission && $submission->photo_shelf) {
-                Storage::disk('public')->delete($submission->photo_shelf);
+            if ($request->hasFile('photo_mannequin') && $request->file('photo_mannequin')->isValid()) {
+                if ($submission && $submission->photo_mannequin && Storage::disk('public')->exists($submission->photo_mannequin)) {
+                    Storage::disk('public')->delete($submission->photo_mannequin);
+                }
+                $data['photo_mannequin'] = $request->file('photo_mannequin')->store('submissions', 'public');
             }
-            $data['photo_shelf'] = $request->file('photo_shelf')->store('submissions', 'public');
-        }
 
-        if ($request->hasFile('photo_focal_point')) {
-            if ($submission && $submission->photo_focal_point) {
-                Storage::disk('public')->delete($submission->photo_focal_point);
+            if ($request->hasFile('photo_shelf') && $request->file('photo_shelf')->isValid()) {
+                if ($submission && $submission->photo_shelf && Storage::disk('public')->exists($submission->photo_shelf)) {
+                    Storage::disk('public')->delete($submission->photo_shelf);
+                }
+                $data['photo_shelf'] = $request->file('photo_shelf')->store('submissions', 'public');
             }
-            $data['photo_focal_point'] = $request->file('photo_focal_point')->store('submissions', 'public');
+
+            if ($request->hasFile('photo_focal_point') && $request->file('photo_focal_point')->isValid()) {
+                if ($submission && $submission->photo_focal_point && Storage::disk('public')->exists($submission->photo_focal_point)) {
+                    Storage::disk('public')->delete($submission->photo_focal_point);
+                }
+                $data['photo_focal_point'] = $request->file('photo_focal_point')->store('submissions', 'public');
+            }
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Gagal mengunggah foto laporan: ' . $e->getMessage());
         }
 
         if ($submission) {
@@ -99,7 +113,8 @@ class SubmissionController extends Controller
 
         $submission->update([
             'status' => $request->status,
-            'feedback' => $request->feedback,
+            'feedback' => $request->feedback ?: $request->admin_notes,
+            'admin_notes' => $request->feedback ?: $request->admin_notes,
         ]);
 
         $statusText = $request->status === 'approved' ? 'DISETUJUI' : 'PERLU REVISI';

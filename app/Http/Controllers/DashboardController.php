@@ -96,6 +96,9 @@ class DashboardController extends Controller
             }
         }
 
+        // Calculate Leaderboard Ranking
+        $leaderboard = $this->calculateLeaderboard($activeTheme, $totalStores);
+
         return view('dashboard.admin', compact(
             'totalThemes',
             'activeThemesCount',
@@ -109,7 +112,8 @@ class DashboardController extends Controller
             'upcomingThemes',
             'endingThemes',
             'totalStores',
-            'chartData'
+            'chartData',
+            'leaderboard'
         ));
     }
 
@@ -154,13 +158,120 @@ class DashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
+        // Leaderboard calculation
+        $totalStores = User::where('role', 'staff')->orderBy('store_name', 'asc')->get();
+        $leaderboard = $this->calculateLeaderboard($activeTheme, $totalStores);
+        
+        // Find current store rank in leaderboard
+        $myRankData = collect($leaderboard)->firstWhere('user_id', $user->id);
+
         return view('dashboard.staff', compact(
             'activeTheme',
             'currentSubmission',
             'pastSubmissions',
             'upcomingThemes',
-            'endingThemes'
+            'endingThemes',
+            'leaderboard',
+            'myRankData'
         ));
+    }
+
+    /**
+     * Calculate leaderboard ranking for all stores.
+     */
+    protected function calculateLeaderboard($activeTheme, $totalStores)
+    {
+        $leaderboard = [];
+        $allTemplates = \App\Models\ChecklistTemplate::all();
+
+        foreach ($totalStores as $store) {
+            $checklistPercent = 0;
+            if ($activeTheme) {
+                $storeTemplates = $allTemplates->filter(function($t) use ($store) {
+                    return empty($t->target_branches) || in_array('all', $t->target_branches) || in_array($store->store_name, $t->target_branches);
+                });
+                $totalChecklists = $storeTemplates->count();
+                if ($totalChecklists > 0) {
+                    $completedCount = \App\Models\StoreChecklist::where('theme_id', $activeTheme->id)
+                        ->where('user_id', $store->id)
+                        ->where('is_completed', true)
+                        ->count();
+                    $checklistPercent = round(($completedCount / $totalChecklists) * 100);
+                }
+            }
+
+            $submissionStatus = 'Belum Mengirim';
+            $submissionScore = 0;
+            if ($activeTheme) {
+                $sub = Submission::where('theme_id', $activeTheme->id)
+                    ->where('user_id', $store->id)
+                    ->first();
+                if ($sub) {
+                    if ($sub->status === 'approved') {
+                        $submissionStatus = 'Disetujui';
+                        $submissionScore = 30;
+                    } elseif ($sub->status === 'pending') {
+                        $submissionStatus = 'Review';
+                        $submissionScore = 15;
+                    } elseif ($sub->status === 'revision') {
+                        $submissionStatus = 'Revisi';
+                        $submissionScore = 5;
+                    }
+                }
+            }
+
+            // Total Gamification Score out of 100
+            $totalScore = min(100, round(($checklistPercent * 0.7) + $submissionScore));
+
+            $leaderboard[] = [
+                'user_id' => $store->id,
+                'store_name' => $store->store_name,
+                'email' => $store->email,
+                'checklist_percent' => $checklistPercent,
+                'submission_status' => $submissionStatus,
+                'submission_score' => $submissionScore,
+                'score' => $totalScore,
+            ];
+        }
+
+        // Sort by total score descending
+        usort($leaderboard, function ($a, $b) {
+            return $b['score'] <=> $a['score'];
+        });
+
+        // Assign Rank Position & Badges
+        foreach ($leaderboard as $index => &$item) {
+            $rank = $index + 1;
+            $item['rank'] = $rank;
+            if ($rank === 1) {
+                $item['badge_name'] = 'Juara 1 VM';
+                $item['badge_bg'] = '#fef3c7';
+                $item['badge_color'] = '#92400e';
+                $item['badge_border'] = '#f59e0b';
+                $item['badge_type'] = 'gold';
+            } elseif ($rank === 2) {
+                $item['badge_name'] = 'Juara 2 VM';
+                $item['badge_bg'] = '#f1f5f9';
+                $item['badge_color'] = '#475569';
+                $item['badge_border'] = '#cbd5e1';
+                $item['badge_type'] = 'silver';
+            } elseif ($rank === 3) {
+                $item['badge_name'] = 'Juara 3 VM';
+                $item['badge_bg'] = '#ffedd5';
+                $item['badge_color'] = '#9a3412';
+                $item['badge_border'] = '#fed7aa';
+                $item['badge_type'] = 'bronze';
+            } else {
+                $item['badge_name'] = 'Peringkat #' . $rank;
+                $item['badge_bg'] = '#e0f2fe';
+                $item['badge_color'] = '#0369a1';
+                $item['badge_border'] = '#bae6fd';
+                $item['badge_type'] = 'standard';
+            }
+        }
+        unset($item);
+
+        return $leaderboard;
     }
 
     /**

@@ -6,22 +6,24 @@
 @section('content')
 <div class="card">
     <!-- CALENDAR HEADER & NAVIGATION -->
-    <div class="card-header" style="background-color: #ffffff; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color);">
-        <div style="display: flex; align-items: center; gap: 1rem;">
-            <a href="{{ route('schedules.index', ['year' => $prevYear, 'month' => $prevMonth]) }}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.75rem; border-radius: var(--radius-sm);">
-                &larr; Prev
+    <div class="calendar-card-header">
+        <div class="calendar-nav-group">
+            <a href="{{ route('schedules.index', ['year' => $prevYear, 'month' => $prevMonth]) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.85rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Prev
             </a>
-            <h2 style="margin: 0; font-size: 1.5rem; color: var(--primary-dark); font-family: 'Outfit', sans-serif;">
+            <h2 class="calendar-month-title">
                 {{ $monthName }} {{ $year }}
             </h2>
-            <a href="{{ route('schedules.index', ['year' => $nextYear, 'month' => $nextMonth]) }}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.75rem; border-radius: var(--radius-sm);">
-                Next &rarr;
+            <a href="{{ route('schedules.index', ['year' => $nextYear, 'month' => $nextMonth]) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.85rem;">
+                Next
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
         </div>
 
         @if(Auth::user()->isAdmin())
             <div>
-                <button onclick="openQuickScheduleModal()" class="btn btn-primary btn-sm">
+                <button onclick="openQuickScheduleModal()" class="btn btn-primary btn-sm" style="width: 100%;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     Atur Jadwal Tema
                 </button>
@@ -29,61 +31,63 @@
         @endif
     </div>
 
-    <!-- CALENDAR GRID -->
-    <div class="card-body" style="padding: 1.5rem;">
-        <div class="calendar-grid">
-            <!-- Day headers -->
-            <div class="calendar-day-header">Minggu</div>
-            <div class="calendar-day-header">Senin</div>
-            <div class="calendar-day-header">Selasa</div>
-            <div class="calendar-day-header">Rabu</div>
-            <div class="calendar-day-header">Kamis</div>
-            <div class="calendar-day-header">Jumat</div>
-            <div class="calendar-day-header">Sabtu</div>
+    <!-- CALENDAR GRID CONTAINER -->
+    <div class="card-body" style="padding: 1rem;">
+        <div class="calendar-scroll-container">
+            <div class="calendar-grid">
+                <!-- Day headers -->
+                <div class="calendar-day-header">Min</div>
+                <div class="calendar-day-header">Sen</div>
+                <div class="calendar-day-header">Sel</div>
+                <div class="calendar-day-header">Rab</div>
+                <div class="calendar-day-header">Kam</div>
+                <div class="calendar-day-header">Jum</div>
+                <div class="calendar-day-header">Sab</div>
 
-            <!-- Empty cells for preceding month padding -->
-            @for ($i = 0; $i < $firstDayIndex; $i++)
-                <div class="calendar-day-cell empty"></div>
-            @endfor
+                <!-- Empty cells for preceding month padding -->
+                @for ($i = 0; $i < $firstDayIndex; $i++)
+                    <div class="calendar-day-cell empty"></div>
+                @endfor
 
-            <!-- Active Days Grid -->
-            @for ($day = 1; $day <= $totalDays; $day++)
-                @php
-                    $currentDateStr = sprintf('%04d-%02d-%02d', $year, $month, $day);
-                    $currentDate = strtotime($currentDateStr);
-                    
-                    // Filter themes active on this date
-                    $dayThemes = $themes->filter(function($t) use ($currentDate) {
-                        $start = strtotime($t->start_date->format('Y-m-d'));
-                        $end = strtotime($t->end_date->format('Y-m-d'));
-                        return $currentDate >= $start && $currentDate <= $end;
-                    });
-                    
-                    $isToday = $currentDateStr === date('Y-m-d');
-                @endphp
+                <!-- Active Days Grid -->
+                @for ($day = 1; $day <= $totalDays; $day++)
+                    @php
+                        $currentDateStr = sprintf('%04d-%02d-%02d', $year, $month, $day);
+                        $currentDate = strtotime($currentDateStr);
+                        
+                        // Filter themes active on this date
+                        $dayThemes = $themes->filter(function($t) use ($currentDate) {
+                            $start = strtotime($t->start_date->format('Y-m-d'));
+                            $end = strtotime($t->end_date->format('Y-m-d'));
+                            return $currentDate >= $start && $currentDate <= $end;
+                        });
+                        
+                        $isToday = $currentDateStr === date('Y-m-d');
+                    @endphp
 
-                <div class="calendar-day-cell {{ $isToday ? 'today' : '' }}" 
-                     @if(Auth::user()->isAdmin()) 
-                        onclick="openQuickScheduleForDate('{{ $currentDateStr }}')" 
-                        style="cursor: pointer;" 
-                     @endif>
-                    <span class="calendar-day-number">{{ $day }}</span>
-                    
-                    <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 4px;">
-                        @foreach($dayThemes as $theme)
-                            @php
-                                $color = !empty($theme->color_palette) ? $theme->color_palette[0] : '#0f4c81';
-                            @endphp
-                            <div class="calendar-theme-bar" 
-                                 style="background-color: {{ $color }}; border-left: 3px solid rgba(0,0,0,0.3); text-shadow: 0 1px 2px rgba(0,0,0,0.4);" 
-                                 title="{{ $theme->name }}"
-                                 onclick="event.stopPropagation(); openDetailsModal({{ json_encode($theme) }}, '{{ asset('') }}')">
-                                {{ $theme->name }}
-                            </div>
-                        @endforeach
+                    <div class="calendar-day-cell {{ $isToday ? 'today' : '' }}" 
+                         @if(Auth::user()->isAdmin()) 
+                            onclick="openQuickScheduleForDate('{{ $currentDateStr }}')" 
+                            style="cursor: pointer;" 
+                         @endif>
+                        <span class="calendar-day-number">{{ $day }}</span>
+                        
+                        <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 3px;">
+                            @foreach($dayThemes as $theme)
+                                @php
+                                    $color = !empty($theme->color_palette) ? $theme->color_palette[0] : '#0f4c81';
+                                @endphp
+                                <div class="calendar-theme-bar" 
+                                     style="background-color: {{ $color }}; border-left: 3px solid rgba(0,0,0,0.3); text-shadow: 0 1px 2px rgba(0,0,0,0.4);" 
+                                     title="{{ $theme->name }}"
+                                     onclick="event.stopPropagation(); openDetailsModal({{ json_encode($theme) }}, '{{ asset('') }}')">
+                                    {{ $theme->name }}
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
-            @endfor
+                @endfor
+            </div>
         </div>
     </div>
 </div>
@@ -211,7 +215,10 @@
         const bannerImg = document.getElementById('modalBannerImg');
         
         if (theme.guideline_image) {
-            let imgUrl = theme.guideline_image.startsWith('guidelines/') ? assetBaseUrl + 'storage/' + theme.guideline_image : assetBaseUrl + theme.guideline_image;
+            let cleanPath = theme.guideline_image.replace(/^(storage\/|public\/)+/i, '');
+            let imgUrl = (cleanPath.startsWith('demo/') || cleanPath.startsWith('http://') || cleanPath.startsWith('https://'))
+                ? (cleanPath.startsWith('http') ? cleanPath : assetBaseUrl + cleanPath)
+                : assetBaseUrl + 'storage/' + cleanPath;
             bannerImg.src = imgUrl;
             bannerContainer.style.display = 'block';
         } else {
