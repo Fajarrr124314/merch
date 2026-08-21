@@ -172,5 +172,8 @@ class DatabaseSeeder extends Seeder
             'description' => 'Atur padu padan busana mannequin utama sesuai dengan tema panduan VM.',
             'target_branches' => ['all'],
         ]);
+
+        // Seed Standard VM Checklists
+        $this->call(StandardVmSeeder::class);
     }
 }

@@ -17,6 +17,7 @@ class Theme extends Model
         'guideline_image',
         'status',
         'target_branches',
+        'photo_slot_labels',
     ];
 
     protected function casts(): array
@@ -26,7 +27,21 @@ class Theme extends Model
             'end_date' => 'date',
             'color_palette' => 'array',
             'target_branches' => 'array',
+            'photo_slot_labels' => 'array',
         ];
+    }
+
+    /**
+     * Get dynamic label for a photo upload slot (1..4) with default fallback.
+     */
+    public function getSlotLabel(int $slotIndex, string $defaultLabel): string
+    {
+        $labels = $this->photo_slot_labels;
+        $key = 'slot_' . $slotIndex;
+        if (is_array($labels) && !empty($labels[$key])) {
+            return trim($labels[$key]);
+        }
+        return $defaultLabel;
     }
 
     /**

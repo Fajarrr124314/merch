@@ -98,8 +98,8 @@
                         </div>
                         <div style="background: var(--bg-main); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md);">
                             <div style="font-weight: 800; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">Langkah 3</div>
-                            <strong style="font-size: 0.95rem; color: var(--primary-dark); display: block; margin-bottom: 4px;">Upload Bukti Checklist</strong>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Buka menu <strong>Checklist VM</strong>, unggah foto bukti display toko lalu kirim laporan.</p>
+                            <strong style="font-size: 0.95rem; color: var(--primary-dark); display: block; margin-bottom: 4px;">Checklist Tema & Standart VM</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Buka menu <strong>Checklist Tema VM</strong> dan <strong>Checklist Standart VM</strong> (Supermarket, Public Area, Fashion, Food Court, Identitas Tampak Toko) untuk unggah bukti foto & audit standar visual.</p>
                         </div>
                         <div style="background: var(--bg-main); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-md);">
                             <div style="font-weight: 800; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">Langkah 4</div>

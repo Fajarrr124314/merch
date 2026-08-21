@@ -143,10 +143,200 @@
     </div>
 </div>
 
+<!-- KARTU LEADERBOARD ANTAR REGION (ADMIN PUSAT) -->
+@if(isset($regionalLeaderboard) && count($regionalLeaderboard) > 0)
+<div class="card" style="margin-bottom: 2rem; border-top: 4px solid #7c3aed;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 1.15rem 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <div>
+                <h3 style="margin: 0; font-size: 1.2rem; font-family: 'Outfit', sans-serif; color: var(--primary-dark);">Peringkat & Kepatuhan Antar Wilayah Region</h3>
+                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);">Perbandingan performa rata-rata kepatuhan VM antar Region. Klik kartu untuk melihat peringkat cabang.</p>
+            </div>
+        </div>
+        <a href="{{ route('regions.index') }}" class="btn btn-sm btn-outline-primary" style="font-weight: 700;">
+            ⚙️ Kelola Region
+        </a>
+    </div>
+    <div class="card-body" style="padding: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            @foreach($regionalLeaderboard as $rItem)
+                <div style="background-color: #ffffff; border: 1px solid var(--border-color); border-radius: 10px; padding: 1.15rem; position: relative; transition: all 0.25s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.04); cursor: pointer;"
+                     onclick="openRegionDetailModal({{ $rItem['region_id'] }})"
+                     onmouseenter="this.style.transform='translateY(-3px)'; this.style.borderColor='#7c3aed'; this.style.boxShadow='0 10px 20px -5px rgba(124, 58, 237, 0.15)';"
+                     onmouseleave="this.style.transform='translateY(0)'; this.style.borderColor='var(--border-color)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.04)';">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                        <span class="badge" style="background-color: {{ $rItem['rank'] === 1 ? '#fef3c7' : '#f3e8ff' }}; color: {{ $rItem['rank'] === 1 ? '#92400e' : '#6b21a8' }}; font-weight: 800; font-size: 0.725rem;">
+                            PERINGKAT #{{ $rItem['rank'] }} REGION
+                        </span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">{{ $rItem['store_count'] }} Cabang</span>
+                    </div>
+                    
+                    <h4 style="margin: 0; font-size: 1.1rem; color: var(--primary-dark); font-family: 'Outfit', sans-serif;">
+                        {{ $rItem['region_name'] }}
+                    </h4>
+                    
+                    <div style="margin-top: 0.75rem; display: flex; align-items: baseline; gap: 6px;">
+                        <span style="font-size: 1.6rem; font-weight: 800; color: #7c3aed;">{{ $rItem['avg_score'] }}</span>
+                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">pts rata-rata</span>
+                    </div>
+                    
+                    <div style="margin-top: 0.5rem; height: 6px; background-color: #e2e8f0; border-radius: 10px; overflow: hidden;">
+                        <div style="width: {{ $rItem['avg_score'] }}%; height: 100%; background: linear-gradient(90deg, #7c3aed 0%, #a855f7 100%);"></div>
+                    </div>
+
+                    <button type="button" class="btn btn-sm" onclick="event.stopPropagation(); openRegionDetailModal({{ $rItem['region_id'] }});" style="width: 100%; margin-top: 0.85rem; background-color: #f3e8ff; color: #6b21a8; font-weight: 700; border: 1px solid #e9d5ff; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0.35rem 0.5rem; border-radius: 6px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Lihat Peringkat Cabang &rarr;
+                    </button>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+<!-- FLOATING MODALS UNTUK DETAIL PERINGKAT CABANG PER REGION -->
+@foreach($regionalLeaderboard as $rItem)
+    <div class="region-modal-overlay" id="regionDetailModal_{{ $rItem['region_id'] }}" style="display: none;">
+        <div class="region-modal-card" style="max-width: 720px;">
+            <!-- Floating Modal Header -->
+            <div style="background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); padding: 1.25rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background-color: rgba(255,255,255,0.2); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                        🏆
+                    </div>
+                    <div>
+                        <span class="badge" style="background-color: rgba(255,255,255,0.25); color: white; font-weight: 800; font-size: 0.7rem;">
+                            PERINGKAT #{{ $rItem['rank'] }} WILAYAH REGION
+                        </span>
+                        <h3 style="margin: 2px 0 0 0; color: white; font-size: 1.25rem; font-family: 'Outfit', sans-serif;">
+                            {{ $rItem['region_name'] }}
+                        </h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRegionDetailModal({{ $rItem['region_id'] }})" style="background: none; border: none; color: white; font-size: 1.75rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div style="padding: 1.5rem; max-height: 75vh; overflow-y: auto;">
+                <!-- Regional Summary Banner -->
+                <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); padding: 1rem 1.25rem; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;">INSPECTOR REGIONAL</div>
+                        <div style="font-size: 0.95rem; font-weight: 800; color: var(--primary-dark);">
+                            {{ $rItem['inspector_name'] ?? 'VM Regional Inspector' }}
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ $rItem['inspector_email'] ?? 'regional@merchcontrol.id' }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;">SKOR RATA-RATA WILAYAH</div>
+                        <div style="font-size: 1.6rem; font-weight: 900; color: #7c3aed;">
+                            {{ $rItem['avg_score'] }} <span style="font-size: 0.8rem; font-weight: 600;">pts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stores Table Header -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <h4 style="margin: 0; font-size: 1.05rem; color: var(--primary-dark); font-family: 'Outfit', sans-serif;">
+                        Daftar Peringkat Cabang Toko di {{ $rItem['region_name'] }}
+                    </h4>
+                    <span class="badge" style="background-color: #f3e8ff; color: #6b21a8; font-weight: 700;">{{ count($rItem['stores'] ?? []) }} Cabang</span>
+                </div>
+
+                @if(empty($rItem['stores']))
+                    <div style="text-align: center; padding: 2rem 0; color: var(--text-muted);">
+                        Belum ada cabang toko dialokasikan ke region ini.
+                    </div>
+                @else
+                    <div class="table-responsive" style="overflow-x: auto;">
+                        <table class="table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f8fafc; border-bottom: 2px solid var(--border-color);">
+                                    <th style="width: 60px; text-align: center; padding: 0.65rem;">Posisi</th>
+                                    <th style="padding: 0.65rem;">Nama Cabang Toko</th>
+                                    <th style="text-align: center; padding: 0.65rem;">Checklist %</th>
+                                    <th style="text-align: center; padding: 0.65rem;">Status Foto</th>
+                                    <th style="width: 150px; padding: 0.65rem;">Skor Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($rItem['stores'] as $store)
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <td style="text-align: center; padding: 0.65rem;">
+                                            <span style="display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background-color: #7c3aed; color: white; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
+                                                #{{ $store['regional_rank'] }}
+                                            </span>
+                                        </td>
+                                        <td style="padding: 0.65rem; font-weight: 700; color: var(--primary-dark);">
+                                            {{ $store['store_name'] }}
+                                        </td>
+                                        <td style="text-align: center; padding: 0.65rem; font-weight: 700; color: #7c3aed;">
+                                            {{ $store['checklist_percent'] }}%
+                                        </td>
+                                        <td style="text-align: center; padding: 0.65rem;">
+                                            <span class="badge" style="font-size: 0.7rem; background-color: {{ $store['submission_status'] === 'Disetujui' ? '#dcfce7' : ($store['submission_status'] === 'Review' ? '#fef3c7' : '#f1f5f9') }}; color: {{ $store['submission_status'] === 'Disetujui' ? '#166534' : ($store['submission_status'] === 'Review' ? '#92400e' : '#475569') }};">
+                                                {{ $store['submission_status'] }}
+                                            </span>
+                                        </td>
+                                        <td style="padding: 0.65rem;">
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <div style="flex: 1; height: 7px; background-color: #e2e8f0; border-radius: 10px; overflow: hidden;">
+                                                    <div style="width: {{ $store['score'] }}%; height: 100%; background: linear-gradient(90deg, #7c3aed 0%, #a855f7 100%);"></div>
+                                                </div>
+                                                <span style="font-size: 0.8rem; font-weight: 800; color: #6d28d9; min-width: 28px;">{{ $store['score'] }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+            
+            <div style="padding: 1rem 1.5rem; background-color: #f8fafc; border-top: 1px solid var(--border-color); text-align: right;">
+                <button type="button" onclick="closeRegionDetailModal({{ $rItem['region_id'] }})" class="btn btn-secondary btn-sm" style="font-weight: 700;">Tutup</button>
+            </div>
+        </div>
+    </div>
+@endforeach
+
+<script>
+    function openRegionDetailModal(id) {
+        const modal = document.getElementById('regionDetailModal_' + id);
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeRegionDetailModal(id) {
+        const modal = document.getElementById('regionDetailModal_' + id);
+        if (modal) modal.style.display = 'none';
+    }
+
+    // Close on overlay click or ESC key
+    window.addEventListener('click', function(event) {
+        if (event.target && event.target.classList.contains('region-modal-overlay')) {
+            document.querySelectorAll('.region-modal-overlay').forEach(m => m.style.display = 'none');
+        }
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.region-modal-overlay').forEach(m => m.style.display = 'none');
+        }
+    });
+</script>
+@endif
+
 <!-- STORE COMPLIANCE LEADERBOARD & RANKING CARD -->
 <div class="card" style="margin-bottom: 1.5rem; border-top: 4px solid #f59e0b;">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 8px;">
+    <div class="card-header leaderboard-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="leaderboard-header-title" style="display: flex; align-items: center; gap: 8px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
@@ -157,7 +347,7 @@
             </svg>
             <h3 style="margin: 0;">Peringkat & Leaderboard Kepatuhan Cabang</h3>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="leaderboard-header-actions" style="display: flex; align-items: center; gap: 0.5rem;">
             @if($activeThemes->first())
                 <a href="{{ route('archives.export-csv', $activeThemes->first()->id) }}" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; gap: 6px; color: white; padding: 0.35rem 0.75rem; font-size: 0.775rem; font-weight: 600;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -177,7 +367,7 @@
                     Cetak Laporan PDF
                 </a>
             @endif
-            <span class="badge" style="background-color: #fef3c7; color: #92400e; font-weight: 700;">Live Ranking</span>
+            <span class="badge" style="background-color: #fef3c7; color: #92400e; font-weight: 700;">Live Ranking {{ count($leaderboard) }} Toko</span>
         </div>
     </div>
     <div class="card-body" style="padding: 1.25rem;">
@@ -339,87 +529,7 @@
     </div>
 </div>
 
-<!-- RECENT COMPLIANCE SUBMISSIONS CARD -->
-<div class="card" style="margin-bottom: 1.5rem;">
-    <div class="card-header">
-        <h3>Laporan Display Toko Cabang</h3>
-    </div>
-    <div class="card-body" style="padding: 0;">
-        @if($submissions->isEmpty())
-            <p style="text-align: center; color: var(--text-muted); padding: 3rem 0;">
-                Belum ada laporan display yang dikirimkan oleh toko cabang.
-            </p>
-        @else
-            <div class="custom-table-container">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th>Toko / Cabang</th>
-                            <th>Tema</th>
-                            <th>Status</th>
-                            <th style="text-align: right; padding-right: 1.5rem;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($submissions as $sub)
-                            <tr>
-                                <td>
-                                    <div style="font-weight: 600; color: var(--primary-dark);">{{ $sub->store_name }}</div>
-                                    <div style="font-size: 0.75rem; color: var(--text-muted);">
-                                        Diperbarui: {{ $sub->updated_at->translatedFormat('d M Y, H:i') }} WIB
-                                    </div>
-                                </td>
-                                <td>{{ $sub->theme->name }}</td>
-                                <td>
-                                    <span class="badge badge-{{ $sub->status }}">{{ $sub->status }}</span>
-                                </td>
-                                <td style="text-align: right; padding-right: 1.5rem;">
-                                    <button onclick="openReviewModal({{ json_encode($sub) }}, '{{ asset('') }}')" class="btn btn-primary btn-sm">
-                                        Review
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </div>
-</div>
 
-<!-- MANAGE BRANCHES CARD -->
-<div class="card" style="margin-bottom: 1.5rem;">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-        <h3>Daftar Cabang Toko</h3>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openAddBranchModal()">Tambah Cabang</button>
-    </div>
-    <div class="card-body" style="padding: 1.25rem;">
-        <div class="store-grid-container">
-            @foreach($totalStores as $store)
-                <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;" class="store-box-item">
-                    <div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                            <span style="display: inline-flex; width: 28px; height: 28px; background-color: var(--primary-light); color: var(--primary); border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0;">
-                                {{ substr(str_replace('Toko ', '', str_replace('Yogya ', '', str_replace('Griya ', '', $store->store_name))), 0, 1) }}
-                            </span>
-                            <h4 style="font-size: 0.95rem; font-family: 'Outfit', sans-serif; color: var(--primary-dark); margin: 0; line-height: 1.2;">{{ $store->store_name }}</h4>
-                        </div>
-                        <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.25rem 0 0 0; word-break: break-all;">{{ $store->email }}</p>
-                    </div>
-                    
-                    <div style="display: flex; gap: 0.5rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; margin-top: 0.25rem;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="openEditBranchModal({{ $store->id }}, '{{ addslashes($store->store_name) }}', '{{ addslashes($store->email) }}')" style="flex: 1; padding: 0.3rem 0.5rem; font-size: 0.75rem; border-radius: var(--radius-sm);">Edit</button>
-                        <form action="{{ route('branches.destroy', $store->id) }}" method="POST" onsubmit="return showConfirmModal(this, 'Hapus Cabang Toko', 'Apakah Anda yakin ingin menghapus cabang {{ addslashes($store->store_name) }}? Data laporan toko ini akan terhapus.')" style="margin: 0; flex: 1; display: flex;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm" style="width: 100%; padding: 0.3rem 0.5rem; font-size: 0.75rem; border-radius: var(--radius-sm);">Hapus</button>
-                        </form>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</div>
 
 <!-- REVIEW DETAIL MODAL (Overlay/Glassmorphic Dialog) -->
 <div id="reviewModal" style="display: none; position: fixed; inset: 0; background-color: rgba(15, 51, 87, 0.5); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 2rem;">
@@ -435,19 +545,19 @@
             <!-- Photos Grid -->
             <div class="submission-review-grid">
                 <div class="review-photo-card">
-                    <div class="review-photo-title">Window Display</div>
+                    <div class="review-photo-title" id="lblSlot1">Window Display</div>
                     <div id="photoWindowContainer"></div>
                 </div>
                 <div class="review-photo-card">
-                    <div class="review-photo-title">Mannequin Display</div>
+                    <div class="review-photo-title" id="lblSlot2">Mannequin Display</div>
                     <div id="photoMannequinContainer"></div>
                 </div>
                 <div class="review-photo-card">
-                    <div class="review-photo-title">Shelf/Table Display</div>
+                    <div class="review-photo-title" id="lblSlot3">Shelf/Table Display</div>
                     <div id="photoShelfContainer"></div>
                 </div>
                 <div class="review-photo-card">
-                    <div class="review-photo-title">Focal Point Display</div>
+                    <div class="review-photo-title" id="lblSlot4">Focal Point Display</div>
                     <div id="photoFocalPointContainer"></div>
                 </div>
             </div>
@@ -456,7 +566,7 @@
             <form id="reviewForm" method="POST" action="">
                 @csrf
                 <div class="form-group">
-                    <label for="feedback" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label for="modalFeedback" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <span>Catatan Evaluasi / Feedback Admin:</span>
                         <span style="font-size: 0.75rem; color: var(--text-muted);">Klik masukan cepat di bawah:</span>
                     </label>
@@ -504,62 +614,6 @@
     </div>
 </div>
 
-<!-- MODAL TAMBAH CABANG TOKO -->
-<div id="addBranchModal" style="display: none; position: fixed; inset: 0; background-color: rgba(15, 51, 87, 0.7); backdrop-filter: blur(4px); z-index: 99999; justify-content: center; align-items: center; padding: 2rem;">
-    <div class="card" style="width: 100%; max-width: 450px; margin-bottom: 0; animation: fadeIn 0.3s ease;">
-        <div class="card-header">
-            <h3>Tambah Cabang Toko Baru</h3>
-            <button type="button" onclick="closeAddBranchModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
-        </div>
-        <div class="card-body" style="padding: 1.5rem;">
-            <form action="{{ route('branches.store') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label for="new_store_name">Nama Cabang Toko:</label>
-                    <input type="text" name="store_name" id="new_store_name" class="form-control" placeholder="Contoh: Yogya Karawang, Griya Lembang" required>
-                </div>
-                <div class="form-group">
-                    <label for="new_email">Email Akun:</label>
-                    <input type="email" name="email" id="new_email" class="form-control" placeholder="Contoh: karawang@merchcontrol.id" required>
-                </div>
-                <div class="form-group">
-                    <label for="new_password">Password Masuk:</label>
-                    <input type="password" name="password" id="new_password" class="form-control" placeholder="Minimal 6 karakter" required>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Simpan Akun Cabang</button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL EDIT CABANG TOKO -->
-<div id="editBranchModal" style="display: none; position: fixed; inset: 0; background-color: rgba(15, 51, 87, 0.7); backdrop-filter: blur(4px); z-index: 99999; justify-content: center; align-items: center; padding: 2rem;">
-    <div class="card" style="width: 100%; max-width: 450px; margin-bottom: 0; animation: fadeIn 0.3s ease;">
-        <div class="card-header">
-            <h3>Edit Cabang Toko</h3>
-            <button type="button" onclick="closeEditBranchModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
-        </div>
-        <div class="card-body" style="padding: 1.5rem;">
-            <form id="editBranchForm" method="POST" action="">
-                @csrf
-                @method('PUT')
-                <div class="form-group">
-                    <label for="edit_store_name">Nama Cabang Toko:</label>
-                    <input type="text" name="store_name" id="edit_store_name" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label for="edit_email">Email Akun:</label>
-                    <input type="email" name="email" id="edit_email" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label for="edit_password">Password Baru (Kosongkan jika tidak diubah):</label>
-                    <input type="password" name="password" id="edit_password" class="form-control" placeholder="Minimal 6 karakter">
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Simpan Perubahan</button>
-            </form>
-        </div>
-    </div>
-</div>
 @endsection
 
 @section('scripts')
@@ -582,18 +636,62 @@
 
     function openReviewModal(sub, assetBaseUrl) {
         document.getElementById('modalStoreName').textContent = 'Review Display - ' + sub.store_name;
-        document.getElementById('modalThemeName').textContent = 'Tema: ' + sub.theme.name;
+        document.getElementById('modalThemeName').textContent = 'Tema: ' + (sub.theme ? sub.theme.name : '-');
         document.getElementById('modalFeedback').value = sub.feedback || '';
 
-        // Configure Form Action Action Route
+        // Dynamic Slot Titles from Theme Configuration
+        let labels = (sub.theme && sub.theme.photo_slot_labels) ? sub.theme.photo_slot_labels : {};
+        if (typeof labels === 'string') {
+            try { labels = JSON.parse(labels); } catch(e) { labels = {}; }
+        }
+        document.getElementById('lblSlot1').textContent = labels.slot_1 || 'Window Display';
+        document.getElementById('lblSlot2').textContent = labels.slot_2 || 'Mannequin Display';
+        document.getElementById('lblSlot3').textContent = labels.slot_3 || 'Shelf/Table Display';
+        document.getElementById('lblSlot4').textContent = labels.slot_4 || 'Focal Point Display';
+
+        // Configure Form Action Route
         const form = document.getElementById('reviewForm');
         form.action = assetBaseUrl + 'submissions/' + sub.id + '/review';
 
-        // Helper to load photos or placeholder
+        // Helper to load standard photos or placeholder
         setupPhotoElement('photoWindowContainer', sub.photo_window, assetBaseUrl);
         setupPhotoElement('photoMannequinContainer', sub.photo_mannequin, assetBaseUrl);
         setupPhotoElement('photoShelfContainer', sub.photo_shelf, assetBaseUrl);
         setupPhotoElement('photoFocalPointContainer', sub.photo_focal_point, assetBaseUrl);
+
+        // Render Extra Photo Cards Dynamically for Slot 5+
+        const grid = document.querySelector('#reviewModal .submission-review-grid');
+        if (grid) {
+            grid.querySelectorAll('.extra-slot-card').forEach(el => el.remove());
+
+            let extraPhotos = sub.extra_photos || {};
+            if (typeof extraPhotos === 'string') {
+                try { extraPhotos = JSON.parse(extraPhotos); } catch(e) { extraPhotos = {}; }
+            }
+
+            Object.keys(labels).forEach(key => {
+                if (key.startsWith('slot_')) {
+                    let idx = parseInt(key.replace('slot_', ''));
+                    if (idx > 4 && labels[key]) {
+                        let card = document.createElement('div');
+                        card.className = 'review-photo-card extra-slot-card';
+                        
+                        let title = document.createElement('div');
+                        title.className = 'review-photo-title';
+                        title.textContent = labels[key];
+                        card.appendChild(title);
+
+                        let container = document.createElement('div');
+                        container.id = 'photoExtraContainer_' + idx;
+                        card.appendChild(container);
+
+                        grid.appendChild(card);
+
+                        setupPhotoElement('photoExtraContainer_' + idx, extraPhotos['slot_' + idx] || null, assetBaseUrl);
+                    }
+                }
+            });
+        }
 
         document.getElementById('reviewModal').style.display = 'flex';
     }
@@ -626,62 +724,11 @@
         }
     }
 
-    // Branch store modal handlers
-    function openAddBranchModal() {
-        const modal = document.getElementById('addBranchModal');
-        if (modal) {
-            modal.style.display = 'flex';
-        }
-    }
-    function closeAddBranchModal() {
-        const modal = document.getElementById('addBranchModal');
-        if (modal) {
-            modal.style.display = 'none';
-        }
-    }
-    function openEditBranchModal(id, storeName, email) {
-        let branchId = id;
-        let name = storeName;
-        let mail = email;
-
-        if (typeof id === 'object' && id !== null) {
-            branchId = id.id;
-            name = id.store_name;
-            mail = id.email;
-        }
-
-        const inputName = document.getElementById('edit_store_name');
-        const inputEmail = document.getElementById('edit_email');
-        const inputPass = document.getElementById('edit_password');
-        const form = document.getElementById('editBranchForm');
-        const modal = document.getElementById('editBranchModal');
-
-        if (inputName) inputName.value = name || '';
-        if (inputEmail) inputEmail.value = mail || '';
-        if (inputPass) inputPass.value = '';
-        if (form) form.action = "{{ url('/branches') }}/" + branchId;
-        if (modal) modal.style.display = 'flex';
-    }
-    function closeEditBranchModal() {
-        const modal = document.getElementById('editBranchModal');
-        if (modal) {
-            modal.style.display = 'none';
-        }
-    }
-
     // Close modal when clicking outside content
     window.onclick = function(event) {
         const modal = document.getElementById('reviewModal');
-        const addModal = document.getElementById('addBranchModal');
-        const editModal = document.getElementById('editBranchModal');
         if (event.target === modal) {
             closeReviewModal();
-        }
-        if (event.target === addModal) {
-            closeAddBranchModal();
-        }
-        if (event.target === editModal) {
-            closeEditBranchModal();
         }
     }
 </script>

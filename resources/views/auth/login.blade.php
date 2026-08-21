@@ -150,45 +150,77 @@
                     </div>
                 @endif
 
-                <!-- 2 KOTAK MODERN PILIH ROLE -->
-                <div class="role-cards-grid">
+                <!-- 4 KOTAK MODERN PILIH ROLE -->
+                <div class="role-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
                     <!-- KOTAK 1: ADMIN PUSAT -->
                     <div class="modern-role-card" 
                          style="--card-accent-gradient: linear-gradient(90deg, #0f4c81 0%, #3b82f6 100%); --card-hover-border: #0f4c81;"
                          onclick="openAdminModal()">
                         <div class="role-icon-box" style="background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%); color: #ffffff;">
-                            <!-- Sleek Modern Outline Lock & Key Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                                <circle cx="12" cy="16" r="1.5"/>
                             </svg>
                         </div>
-                        <h4 style="margin: 0; font-size: 1.1rem; color: var(--primary-dark); font-family: 'Outfit', sans-serif;">Admin Pusat</h4>
-                        <span style="font-size: 0.775rem; color: var(--text-muted); margin-top: 4px;">Kelola VM & Panduan</span>
-                        <div style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--primary);">
-                            <span>Masuk PIN</span>
-                            <span>&rarr;</span>
+                        <h4 style="margin: 0; font-size: 1.05rem; color: var(--primary-dark); font-family: 'Outfit', sans-serif;">Admin Pusat</h4>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Pusat & Strategi</span>
+                        <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.7rem; font-weight: 700; margin-top: 6px; border: 1px solid #bfdbfe;">🔑 PIN DEMO: 111111</span>
+                        <div style="margin-top: 0.75rem; font-size: 0.75rem; font-weight: 700; color: var(--primary);">
+                            Akses Masuk &rarr;
                         </div>
                     </div>
 
-                    <!-- KOTAK 2: CABANG TOKO -->
+                    <!-- KOTAK 2: REGIONAL INSPECTOR -->
+                    <div class="modern-role-card" 
+                         style="--card-accent-gradient: linear-gradient(90deg, #7c3aed 0%, #8b5cf6 100%); --card-hover-border: #7c3aed;"
+                         onclick="openRegionalModal()">
+                        <div class="role-icon-box" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
+                        <h4 style="margin: 0; font-size: 1.05rem; color: #5b21b6; font-family: 'Outfit', sans-serif;">VM Regional</h4>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Audit Wilayah</span>
+                        <span class="badge" style="background: #f5f3ff; color: #6d28d9; font-size: 0.7rem; font-weight: 700; margin-top: 6px; border: 1px solid #ddd6fe;">🔑 PIN DEMO: 222222</span>
+                        <div style="margin-top: 0.75rem; font-size: 0.75rem; font-weight: 700; color: #7c3aed;">
+                            Akses Masuk &rarr;
+                        </div>
+                    </div>
+
+                    <!-- KOTAK 3: MANAGER TOKO -->
+                    <div class="modern-role-card" 
+                         style="--card-accent-gradient: linear-gradient(90deg, #d97706 0%, #f59e0b 100%); --card-hover-border: #d97706;"
+                         onclick="openManagerModal()">
+                        <div class="role-icon-box" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <h4 style="margin: 0; font-size: 1.05rem; color: #92400e; font-family: 'Outfit', sans-serif;">Manager Toko</h4>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Monitoring Toko</span>
+                        <span class="badge" style="background: #fffbeb; color: #b45309; font-size: 0.7rem; font-weight: 700; margin-top: 6px; border: 1px solid #fde68a;">🔑 PIN DEMO: 333333</span>
+                        <div style="margin-top: 0.75rem; font-size: 0.75rem; font-weight: 700; color: #d97706;">
+                            Akses Masuk &rarr;
+                        </div>
+                    </div>
+
+                    <!-- KOTAK 4: STAF CABANG -->
                     <div class="modern-role-card" 
                          style="--card-accent-gradient: linear-gradient(90deg, #059669 0%, #10b981 100%); --card-hover-border: #059669;"
                          onclick="openStaffModal()">
                         <div class="role-icon-box" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff;">
-                            <!-- Sleek Modern Outline Store Bag / Branch Tag Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
                                 <line x1="3" y1="6" x2="21" y2="6"/>
-                                <path d="M16 10a4 4 0 0 1-8 0"/>
                             </svg>
                         </div>
-                        <h4 style="margin: 0; font-size: 1.1rem; color: #065f46; font-family: 'Outfit', sans-serif;">Cabang Toko</h4>
-                        <span style="font-size: 0.775rem; color: var(--text-muted); margin-top: 4px;">Yogya & Griya Store</span>
-                        <div style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #059669;">
-                            <span>Pilih Cabang</span>
-                            <span>&rarr;</span>
+                        <h4 style="margin: 0; font-size: 1.05rem; color: #065f46; font-family: 'Outfit', sans-serif;">Staf Cabang</h4>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Eksekusi Checklist</span>
+                        <span class="badge" style="background: #ecfdf5; color: #047857; font-size: 0.7rem; font-weight: 700; margin-top: 6px; border: 1px solid #a7f3d0;">🔑 PIN DEMO: 444444</span>
+                        <div style="margin-top: 0.75rem; font-size: 0.75rem; font-weight: 700; color: #059669;">
+                            Akses Masuk &rarr;
                         </div>
                     </div>
                 </div>
@@ -196,7 +228,7 @@
         </div>
     </div>
 
-    <!-- MODAL 1: ADMIN PIN LOGIN -->
+    <!-- MODAL ADMIN PUSAT -->
     <div class="login-modal-overlay" id="adminModal">
         <div class="login-modal-card">
             <div style="background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); padding: 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
@@ -219,8 +251,8 @@
                     <input type="hidden" name="email" value="admin@merchcontrol.id">
                     
                     <div class="form-group" style="margin-bottom: 1.5rem;">
-                        <label for="admin_pin" style="font-weight: 700; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 0.5rem; display: block; text-align: center;">6-Digit PIN Admin:</label>
-                        <input type="password" name="pin" id="admin_pin" maxlength="6" autofocus placeholder="• • • • • •" required 
+                        <label for="admin_pin" style="font-weight: 700; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 0.5rem; display: block; text-align: center;">PIN DEMO Admin Pusat (111111):</label>
+                        <input type="password" name="pin" id="admin_pin" maxlength="6" autofocus placeholder="111111" required autocomplete="current-password"
                                style="width: 100%; text-align: center; letter-spacing: 0.5em; font-size: 1.5rem; font-weight: 800; padding: 0.75rem; border-radius: var(--radius-md); border: 2px solid var(--border-color); outline: none;"
                                onfocus="this.style.borderColor='var(--primary)'">
                     </div>
@@ -234,19 +266,114 @@
         </div>
     </div>
 
-    <!-- MODAL 2: CABANG TOKO SELECTION & PIN LOGIN -->
+    <!-- MODAL REGIONAL: REGIONAL INSPECTOR LOGIN -->
+    <div class="login-modal-overlay" id="regionalModal">
+        <div class="login-modal-card">
+            <div style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); padding: 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #c4b5fd;">
+                        <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <div>
+                        <h3 style="color: white; margin: 0; font-size: 1.15rem;">Masuk VM Regional</h3>
+                        <span style="font-size: 0.75rem; opacity: 0.85;">Pilih Wilayah & Masukkan PIN Keamanan</span>
+                    </div>
+                </div>
+                <button onclick="closeModals()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div style="padding: 1.75rem;">
+                <form action="{{ route('login.bypass') }}" method="POST">
+                    @csrf
+                    
+                    <!-- STEP 1: PILIH WILAYAH REGIONAL -->
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label for="regional_email" style="font-weight: 700; font-size: 0.85rem; color: #5b21b6; margin-bottom: 0.4rem; display: block;">Pilih Akun VM Regional:</label>
+                        <select name="email" id="regional_email" class="form-control" required style="width: 100%; padding: 0.75rem; font-size: 0.95rem; font-weight: 600; border-radius: var(--radius-md); border: 2px solid var(--border-color); background-color: #fafbfc; color: var(--primary-dark);">
+                            @foreach(\App\Models\User::where('role', 'regional')->orderBy('name', 'asc')->get() as $regUser)
+                                <option value="{{ $regUser->email }}">{{ $regUser->name }} ({{ $regUser->region->name ?? 'Regional' }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- STEP 2: INPUT PIN -->
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="regional_pin" style="font-weight: 700; font-size: 0.85rem; color: #5b21b6; margin-bottom: 0.5rem; display: block; text-align: center;">PIN DEMO VM Regional (222222):</label>
+                        <input type="password" name="pin" id="regional_pin" maxlength="6" placeholder="222222" required autocomplete="current-password"
+                               style="width: 100%; text-align: center; letter-spacing: 0.5em; font-size: 1.5rem; font-weight: 800; padding: 0.75rem; border-radius: var(--radius-md); border: 2px solid var(--border-color); outline: none;"
+                               onfocus="this.style.borderColor='#7c3aed'">
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="button" onclick="closeModals()" class="btn btn-secondary" style="flex: 1;">Batal</button>
+                        <button type="submit" class="btn" style="flex: 2; background-color: #7c3aed; color: white; border: none; font-weight: 700;">Masuk Regional &rarr;</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MANAGER: STORE MANAGER LOGIN -->
+    <div class="login-modal-overlay" id="managerModal">
+        <div class="login-modal-card">
+            <div style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); padding: 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #fde68a;">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                    </svg>
+                    <div>
+                        <h3 style="color: white; margin: 0; font-size: 1.15rem;">Masuk Manager Toko</h3>
+                        <span style="font-size: 0.75rem; opacity: 0.85;">Pilih Cabang & Masukkan PIN Keamanan</span>
+                    </div>
+                </div>
+                <button onclick="closeModals()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div style="padding: 1.75rem;">
+                <form action="{{ route('login.bypass') }}" method="POST">
+                    @csrf
+                    
+                    <!-- STEP 1: PILIH CABANG MANAGER -->
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label for="manager_email" style="font-weight: 700; font-size: 0.85rem; color: #92400e; margin-bottom: 0.4rem; display: block;">Pilih Cabang Manager:</label>
+                        <select name="email" id="manager_email" class="form-control" required style="width: 100%; padding: 0.75rem; font-size: 0.95rem; font-weight: 600; border-radius: var(--radius-md); border: 2px solid var(--border-color); background-color: #fafbfc; color: var(--primary-dark);">
+                            @foreach(\App\Models\User::where('role', 'manager')->orderBy('store_name', 'asc')->get() as $mgrUser)
+                                <option value="{{ $mgrUser->email }}">Manager {{ $mgrUser->store_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- STEP 2: INPUT PIN -->
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="manager_pin" style="font-weight: 700; font-size: 0.85rem; color: #92400e; margin-bottom: 0.5rem; display: block; text-align: center;">PIN DEMO Manager Toko (333333):</label>
+                        <input type="password" name="pin" id="manager_pin" maxlength="6" placeholder="333333" required autocomplete="current-password"
+                               style="width: 100%; text-align: center; letter-spacing: 0.5em; font-size: 1.5rem; font-weight: 800; padding: 0.75rem; border-radius: var(--radius-md); border: 2px solid var(--border-color); outline: none;"
+                               onfocus="this.style.borderColor='#d97706'">
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="button" onclick="closeModals()" class="btn btn-secondary" style="flex: 1;">Batal</button>
+                        <button type="submit" class="btn" style="flex: 2; background-color: #d97706; color: white; border: none; font-weight: 700;">Masuk Manager &rarr;</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL STAFF: STAF CABANG LOGIN -->
     <div class="login-modal-overlay" id="staffModal">
         <div class="login-modal-card">
             <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #6ee7b7;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a7f3d0;">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
                         <line x1="3" y1="6" x2="21" y2="6"/>
-                        <path d="M16 10a4 4 0 0 1-8 0"/>
                     </svg>
                     <div>
-                        <h3 style="color: white; margin: 0; font-size: 1.15rem;">Masuk Cabang Toko</h3>
-                        <span style="font-size: 0.75rem; opacity: 0.85;">Pilih Cabang & Masukkan PIN</span>
+                        <h3 style="color: white; margin: 0; font-size: 1.15rem;">Masuk Staf Cabang</h3>
+                        <span style="font-size: 0.75rem; opacity: 0.85;">Pilih Cabang & Masukkan PIN Keamanan</span>
                     </div>
                 </div>
                 <button onclick="closeModals()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -268,8 +395,8 @@
 
                     <!-- STEP 2: INPUT PIN -->
                     <div class="form-group" style="margin-bottom: 1.5rem;">
-                        <label for="staff_pin" style="font-weight: 700; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 0.4rem; display: block; text-align: center;">6-Digit PIN Cabang:</label>
-                        <input type="password" name="pin" id="staff_pin" maxlength="6" placeholder="• • • • • •" required 
+                        <label for="staff_pin" style="font-weight: 700; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 0.4rem; display: block; text-align: center;">PIN DEMO Staf Cabang (444444):</label>
+                        <input type="password" name="pin" id="staff_pin" maxlength="6" placeholder="444444" required autocomplete="current-password" 
                                style="width: 100%; text-align: center; letter-spacing: 0.5em; font-size: 1.5rem; font-weight: 800; padding: 0.75rem; border-radius: var(--radius-md); border: 2px solid var(--border-color); outline: none;"
                                onfocus="this.style.borderColor='#059669'">
                     </div>
@@ -290,6 +417,18 @@
             setTimeout(() => document.getElementById('admin_pin').focus(), 100);
         }
 
+        function openRegionalModal() {
+            closeModals();
+            document.getElementById('regionalModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('regional_pin').focus(), 100);
+        }
+
+        function openManagerModal() {
+            closeModals();
+            document.getElementById('managerModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('manager_pin').focus(), 100);
+        }
+
         function openStaffModal() {
             closeModals();
             document.getElementById('staffModal').style.display = 'flex';
@@ -297,8 +436,10 @@
         }
 
         function closeModals() {
-            document.getElementById('adminModal').style.display = 'none';
-            document.getElementById('staffModal').style.display = 'none';
+            if(document.getElementById('adminModal')) document.getElementById('adminModal').style.display = 'none';
+            if(document.getElementById('regionalModal')) document.getElementById('regionalModal').style.display = 'none';
+            if(document.getElementById('managerModal')) document.getElementById('managerModal').style.display = 'none';
+            if(document.getElementById('staffModal')) document.getElementById('staffModal').style.display = 'none';
         }
 
         // Close modal when clicking outside overlay

@@ -125,13 +125,13 @@
                 @csrf
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background-color: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label for="start_date">Tanggal Mulai:</label>
-                        <input type="date" name="start_date" id="modalStartDate" class="form-control" 
+                        <label for="modalStartDate">Tanggal Mulai:</label>
+                        <input type="date" name="start_date" id="modalStartDate" class="form-control" autocomplete="off" 
                                {{ Auth::user()->isAdmin() ? '' : 'readonly disabled' }} required>
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label for="end_date">Tanggal Selesai:</label>
-                        <input type="date" name="end_date" id="modalEndDate" class="form-control" 
+                        <label for="modalEndDate">Tanggal Selesai:</label>
+                        <input type="date" name="end_date" id="modalEndDate" class="form-control" autocomplete="off" 
                                {{ Auth::user()->isAdmin() ? '' : 'readonly disabled' }} required>
                     </div>
                 </div>
@@ -173,11 +173,11 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
                     <div class="form-group">
                         <label for="quick_start_date">Tanggal Mulai:</label>
-                        <input type="date" name="start_date" id="quick_start_date" class="form-control" required>
+                        <input type="date" name="start_date" id="quick_start_date" class="form-control" autocomplete="off" required>
                     </div>
                     <div class="form-group">
                         <label for="quick_end_date">Tanggal Selesai:</label>
-                        <input type="date" name="end_date" id="quick_end_date" class="form-control" required>
+                        <input type="date" name="end_date" id="quick_end_date" class="form-control" autocomplete="off" required>
                     </div>
                 </div>
 
@@ -321,7 +321,7 @@
 
     .calendar-day-cell {
         min-height: 120px;
-        background-color: #ffffff;
+        background-color: var(--bg-card);
         border: 1px solid var(--border-color);
         border-radius: var(--radius-md);
         padding: 0.75rem;
@@ -337,14 +337,14 @@
     }
 
     .calendar-day-cell.empty {
-        background-color: #f1f5f9;
+        background-color: var(--bg-main);
         border-style: dashed;
         opacity: 0.5;
     }
 
     .calendar-day-cell.today {
         border: 2px solid var(--primary);
-        background-color: #eff6ff;
+        background-color: rgba(59, 130, 246, 0.12);
     }
 
     .calendar-day-number {
@@ -381,20 +381,67 @@
     }
 
     @media (max-width: 768px) {
+        .card-body {
+            padding: 0.5rem !important;
+        }
+        .calendar-scroll-container {
+            width: 100% !important;
+            overflow-x: hidden !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
         .calendar-grid {
-            grid-template-columns: repeat(1, 1fr);
+            display: grid !important;
+            grid-template-columns: repeat(7, 1fr) !important;
+            gap: 2px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
         }
         .calendar-day-header {
-            display: none;
+            display: block !important;
+            font-size: 0.65rem !important;
+            padding: 0.35rem 1px !important;
+            font-weight: 800 !important;
+            text-align: center !important;
+            box-sizing: border-box !important;
         }
         .calendar-day-cell {
-            min-height: auto;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
+            min-height: 44px !important;
+            height: auto !important;
+            aspect-ratio: 1 / 1 !important;
+            padding: 2px !important;
+            border-radius: 6px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
         }
         .calendar-day-cell.empty {
-            display: none;
+            display: flex !important;
+        }
+        .calendar-day-number {
+            font-size: 0.68rem !important;
+            font-weight: 800 !important;
+            width: 16px !important;
+            height: 16px !important;
+            line-height: 16px !important;
+            text-align: center !important;
+            margin: 0 auto !important;
+        }
+        .calendar-theme-bar {
+            font-size: 0.48rem !important;
+            padding: 1px 2px !important;
+            border-radius: 3px !important;
+            margin-top: 1px !important;
+            line-height: 1.1 !important;
+            font-weight: 700 !important;
+            width: 100% !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
     }
 </style>

@@ -65,8 +65,8 @@
 
 <!-- LEADERBOARD & PERINGKAT CABANG ON THIS THEME -->
 <div class="card" style="margin-bottom: 1.5rem; border-top: 4px solid #f59e0b;">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 8px;">
+    <div class="card-header leaderboard-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="leaderboard-header-title" style="display: flex; align-items: center; gap: 8px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
@@ -77,7 +77,9 @@
             </svg>
             <h3 style="margin: 0;">Peringkat & Leaderboard Cabang Pada Tema Ini</h3>
         </div>
-        <span class="badge" style="background-color: #fef3c7; color: #92400e; font-weight: 700;">Rekap Histori</span>
+        <div class="leaderboard-header-actions">
+            <span class="badge" style="background-color: #fef3c7; color: #92400e; font-weight: 700;">Rekap Histori</span>
+        </div>
     </div>
     <div class="card-body" style="padding: 1.25rem;">
         
@@ -320,8 +322,8 @@
                             <div class="archive-photo-slot-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
                                 <div class="archive-photo-slot-title" style="font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--border-color);">1. Window</div>
                                 @if($sub->photo_window)
-                                    <a href="{{ picture_url($sub->photo_window) }}" target="_blank">
-                                        <img src="{{ picture_url($sub->photo_window) }}" alt="Window" style="width: 100%; height: 140px; object-fit: cover;">
+                                    <a href="javascript:void(0)" onclick="openImageLightbox('{{ picture_url($sub->photo_window) }}', '1. Window Display - {{ addslashes($sub->store_name) }}')">
+                                        <img src="{{ picture_url($sub->photo_window) }}" alt="Window" style="width: 100%; height: 140px; object-fit: cover; cursor: zoom-in;" title="Klik untuk perbesar foto mengambang">
                                     </a>
                                 @else
                                     <div style="height: 140px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.75rem;">Belum Upload</div>
@@ -332,8 +334,8 @@
                             <div class="archive-photo-slot-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
                                 <div class="archive-photo-slot-title" style="font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--border-color);">2. Mannequin</div>
                                 @if($sub->photo_mannequin)
-                                    <a href="{{ picture_url($sub->photo_mannequin) }}" target="_blank">
-                                        <img src="{{ picture_url($sub->photo_mannequin) }}" alt="Mannequin" style="width: 100%; height: 140px; object-fit: cover;">
+                                    <a href="javascript:void(0)" onclick="openImageLightbox('{{ picture_url($sub->photo_mannequin) }}', '2. Mannequin Display - {{ addslashes($sub->store_name) }}')">
+                                        <img src="{{ picture_url($sub->photo_mannequin) }}" alt="Mannequin" style="width: 100%; height: 140px; object-fit: cover; cursor: zoom-in;" title="Klik untuk perbesar foto mengambang">
                                     </a>
                                 @else
                                     <div style="height: 140px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.75rem;">Belum Upload</div>
@@ -344,8 +346,8 @@
                             <div class="archive-photo-slot-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
                                 <div class="archive-photo-slot-title" style="font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--border-color);">3. Shelf/Table</div>
                                 @if($sub->photo_shelf)
-                                    <a href="{{ picture_url($sub->photo_shelf) }}" target="_blank">
-                                        <img src="{{ picture_url($sub->photo_shelf) }}" alt="Shelf" style="width: 100%; height: 140px; object-fit: cover;">
+                                    <a href="javascript:void(0)" onclick="openImageLightbox('{{ picture_url($sub->photo_shelf) }}', '3. Shelf/Table Display - {{ addslashes($sub->store_name) }}')">
+                                        <img src="{{ picture_url($sub->photo_shelf) }}" alt="Shelf" style="width: 100%; height: 140px; object-fit: cover; cursor: zoom-in;" title="Klik untuk perbesar foto mengambang">
                                     </a>
                                 @else
                                     <div style="height: 140px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.75rem;">Belum Upload</div>
@@ -356,8 +358,8 @@
                             <div class="archive-photo-slot-card" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
                                 <div class="archive-photo-slot-title" style="font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--border-color);">4. Focal Point</div>
                                 @if($sub->photo_focal_point)
-                                    <a href="{{ picture_url($sub->photo_focal_point) }}" target="_blank">
-                                        <img src="{{ picture_url($sub->photo_focal_point) }}" alt="Focal Point" style="width: 100%; height: 140px; object-fit: cover;">
+                                    <a href="javascript:void(0)" onclick="openImageLightbox('{{ picture_url($sub->photo_focal_point) }}', '4. Focal Point Display - {{ addslashes($sub->store_name) }}')">
+                                        <img src="{{ picture_url($sub->photo_focal_point) }}" alt="Focal Point" style="width: 100%; height: 140px; object-fit: cover; cursor: zoom-in;" title="Klik untuk perbesar foto mengambang">
                                     </a>
                                 @else
                                     <div style="height: 140px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.75rem;">Belum Upload</div>

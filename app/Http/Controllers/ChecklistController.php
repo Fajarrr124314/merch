@@ -18,7 +18,7 @@ class ChecklistController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if ($user->isAdmin()) {
+        if ($user->isAdmin() || $user->isRegional()) {
             $activeTheme = Theme::where('status', 'active')->orderBy('start_date', 'desc')->first();
             return $this->adminIndex($activeTheme);
         }
@@ -38,12 +38,18 @@ class ChecklistController extends Controller
     }
 
     /**
-     * Admin view: manage template tasks and review store completions.
+     * Admin & Regional view: manage template tasks and review store completions.
      */
     protected function adminIndex($activeTheme)
     {
+        $user = Auth::user();
         $templates = ChecklistTemplate::orderBy('created_at', 'desc')->get();
-        $stores = User::where('role', 'staff')->orderBy('store_name', 'asc')->get();
+        
+        $query = User::where('role', 'staff');
+        if ($user->isRegional() && $user->region_id) {
+            $query->where('region_id', $user->region_id);
+        }
+        $stores = $query->orderBy('store_name', 'asc')->get();
         $branches = $stores;
 
         // Get all completed checklists grouped by store for the active theme
@@ -99,6 +105,7 @@ class ChecklistController extends Controller
             });
 
         $checklists = collect();
+        $storeName = $user->store_name ?: 'Cabang Toko';
 
         if ($activeTheme) {
             // Get or create store checklists for the active theme
@@ -110,7 +117,7 @@ class ChecklistController extends Controller
                         'checklist_template_id' => $template->id,
                     ],
                     [
-                        'store_name' => $user->store_name,
+                        'store_name' => $storeName,
                         'is_completed' => false,
                         'photo_path' => null,
                     ]

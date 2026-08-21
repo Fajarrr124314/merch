@@ -95,6 +95,41 @@
                 </div>
             </div>
 
+            <!-- Dynamic Photo Upload Slot Labels Config -->
+            <div class="form-group" style="background-color: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <label style="font-weight: 700; color: var(--primary-dark); margin: 0;">
+                        Pengaturan & Tambah Slot Foto Laporan Toko
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addPhotoSlot()" style="display: inline-flex; align-items: center; gap: 4px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Tambah Slot Foto
+                    </button>
+                </div>
+                <small style="color: var(--text-muted); display: block; margin-bottom: 1rem;">
+                    Atur nama slot foto standar (Slot 1-4) atau klik <strong>+ Tambah Slot Foto</strong> untuk menambahkan slot foto tambahan (Slot 5, 6, dst.) yang disetor oleh cabang.
+                </small>
+
+                <div id="photoSlotsContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <label for="slot_1" style="font-size: 0.8rem; font-weight: 600;">Slot 1 Label (Kaca Depan):</label>
+                        <input type="text" name="photo_slot_labels[slot_1]" id="slot_1" class="form-control" value="{{ old('photo_slot_labels.slot_1') }}" placeholder="Default: Window Display (Display Kaca Depan)">
+                    </div>
+                    <div>
+                        <label for="slot_2" style="font-size: 0.8rem; font-weight: 600;">Slot 2 Label (Patung/Gaya):</label>
+                        <input type="text" name="photo_slot_labels[slot_2]" id="slot_2" class="form-control" value="{{ old('photo_slot_labels.slot_2') }}" placeholder="Default: Mannequin Display (Gaya Busana Patung)">
+                    </div>
+                    <div>
+                        <label for="slot_3" style="font-size: 0.8rem; font-weight: 600;">Slot 3 Label (Rak/Meja):</label>
+                        <input type="text" name="photo_slot_labels[slot_3]" id="slot_3" class="form-control" value="{{ old('photo_slot_labels.slot_3') }}" placeholder="Default: Shelf/Table Display (Tatanan Rak/Meja)">
+                    </div>
+                    <div>
+                        <label for="slot_4" style="font-size: 0.8rem; font-weight: 600;">Slot 4 Label (Fokus Utama):</label>
+                        <input type="text" name="photo_slot_labels[slot_4]" id="slot_4" class="form-control" value="{{ old('photo_slot_labels.slot_4') }}" placeholder="Default: Focal Point Display (Titik Fokus Utama)">
+                    </div>
+                </div>
+            </div>
+
             <!-- Target Branch Selection -->
             <div class="form-group branch-target-box" style="padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
                 <label style="font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 0.75rem;">Sasaran Cabang Toko</label>
@@ -157,6 +192,30 @@
         document.getElementById('guideline_image').value = "";
         document.getElementById('imagePreviewContainer').style.display = 'none';
         document.getElementById('uploadSlot').style.display = 'block';
+    }
+
+    let currentSlotIndex = 4;
+    function addPhotoSlot(labelValue = '') {
+        currentSlotIndex++;
+        const container = document.getElementById('photoSlotsContainer');
+        const slotKey = 'slot_' + currentSlotIndex;
+        const div = document.createElement('div');
+        div.id = 'slotGroup_' + currentSlotIndex;
+        div.style.position = 'relative';
+
+        div.innerHTML = `
+            <label for="${slotKey}" style="font-size: 0.8rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+                <span>Slot ${currentSlotIndex} Label (Tambahan):</span>
+                <button type="button" onclick="removePhotoSlot(${currentSlotIndex})" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.75rem; font-weight: 700;">Hapus</button>
+            </label>
+            <input type="text" name="photo_slot_labels[${slotKey}]" id="${slotKey}" class="form-control" value="${labelValue}" placeholder="Contoh: Foto Display Area Kasir / POP" required>
+        `;
+        container.appendChild(div);
+    }
+
+    function removePhotoSlot(index) {
+        const el = document.getElementById('slotGroup_' + index);
+        if (el) el.remove();
     }
 </script>
 @endsection

@@ -15,9 +15,17 @@ class Submission extends Model
         'photo_mannequin',
         'photo_shelf',
         'photo_focal_point',
+        'extra_photos',
         'status',
         'feedback',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'extra_photos' => 'array',
+        ];
+    }
 
     /**
      * Get the theme associated with this submission.

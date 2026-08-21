@@ -98,6 +98,7 @@ class DashboardController extends Controller
 
         // Calculate Leaderboard Ranking
         $leaderboard = $this->calculateLeaderboard($activeTheme, $totalStores);
+        $regionalLeaderboard = $this->calculateRegionalLeaderboard($leaderboard);
 
         return view('dashboard.admin', compact(
             'totalThemes',
@@ -113,12 +114,13 @@ class DashboardController extends Controller
             'endingThemes',
             'totalStores',
             'chartData',
-            'leaderboard'
+            'leaderboard',
+            'regionalLeaderboard'
         ));
     }
 
     /**
-     * Store Staff Dashboard.
+     * Store Staff, Regional, and Manager Dashboard.
      */
     protected function staffDashboard($user)
     {
@@ -158,12 +160,38 @@ class DashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Leaderboard calculation
+        // Global Leaderboard calculation across all stores
         $totalStores = User::where('role', 'staff')->orderBy('store_name', 'asc')->get();
         $leaderboard = $this->calculateLeaderboard($activeTheme, $totalStores);
+        $regionalLeaderboard = $this->calculateRegionalLeaderboard($leaderboard);
         
-        // Find current store rank in leaderboard
-        $myRankData = collect($leaderboard)->firstWhere('user_id', $user->id);
+        // Find user's store region
+        $userRegionId = $user->region_id;
+        $userStoreName = $user->store_name;
+        if (!$userRegionId && $userStoreName) {
+            $staffUser = User::where('role', 'staff')->where('store_name', $userStoreName)->first();
+            if ($staffUser) {
+                $userRegionId = $staffUser->region_id;
+            }
+        }
+
+        // Filter stores in user's region
+        $regionalStoresLeaderboard = collect($leaderboard)->filter(function($item) use ($userRegionId) {
+            return $item['region_id'] == $userRegionId;
+        })->values()->all();
+
+        // Re-assign regional ranks #1..#M
+        foreach ($regionalStoresLeaderboard as $idx => &$item) {
+            $item['regional_rank'] = $idx + 1;
+        }
+        unset($item);
+
+        // Find myGlobalRankData & myRegionalRankData
+        $myGlobalRankData = collect($leaderboard)->firstWhere('store_name', $userStoreName);
+        $myRegionalRankData = collect($regionalStoresLeaderboard)->firstWhere('store_name', $userStoreName);
+
+        // Find user's region rank among all regions
+        $myRegionLeaderboardData = collect($regionalLeaderboard)->firstWhere('region_id', $userRegionId);
 
         return view('dashboard.staff', compact(
             'activeTheme',
@@ -172,7 +200,11 @@ class DashboardController extends Controller
             'upcomingThemes',
             'endingThemes',
             'leaderboard',
-            'myRankData'
+            'regionalLeaderboard',
+            'regionalStoresLeaderboard',
+            'myGlobalRankData',
+            'myRegionalRankData',
+            'myRegionLeaderboardData'
         ));
     }
 
@@ -227,6 +259,8 @@ class DashboardController extends Controller
                 'user_id' => $store->id,
                 'store_name' => $store->store_name,
                 'email' => $store->email,
+                'region_id' => $store->region_id,
+                'region_name' => $store->region ? $store->region->name : 'Tanpa Region',
                 'checklist_percent' => $checklistPercent,
                 'submission_status' => $submissionStatus,
                 'submission_score' => $submissionScore,
@@ -275,6 +309,60 @@ class DashboardController extends Controller
     }
 
     /**
+     * Calculate leaderboard ranking between regions based on average score.
+     */
+    protected function calculateRegionalLeaderboard($leaderboard)
+    {
+        $regions = \App\Models\Region::all();
+        $regionalLeaderboard = [];
+
+        foreach ($regions as $region) {
+            $regionStores = collect($leaderboard)->filter(function($item) use ($region) {
+                return $item['region_id'] == $region->id;
+            });
+
+            $storeCount = $regionStores->count();
+            $avgScore = $storeCount > 0 ? round($regionStores->avg('score')) : 0;
+            $avgChecklist = $storeCount > 0 ? round($regionStores->avg('checklist_percent')) : 0;
+
+            // Sort store branches in this region by score descending
+            $sortedStores = $regionStores->sortByDesc('score')->values()->toArray();
+            foreach ($sortedStores as $idx => &$st) {
+                $st['regional_rank'] = $idx + 1;
+            }
+            unset($st);
+
+            // Get regional inspector user
+            $inspector = \App\Models\User::where('role', 'regional')->where('region_id', $region->id)->first();
+
+            $regionalLeaderboard[] = [
+                'region_id' => $region->id,
+                'region_name' => $region->name,
+                'region_code' => $region->code,
+                'store_count' => $storeCount,
+                'avg_score' => $avgScore,
+                'avg_checklist' => $avgChecklist,
+                'inspector_name' => $inspector ? $inspector->name : null,
+                'inspector_email' => $inspector ? $inspector->email : null,
+                'stores' => $sortedStores,
+            ];
+        }
+
+        // Sort by average score descending
+        usort($regionalLeaderboard, function ($a, $b) {
+            return $b['avg_score'] <=> $a['avg_score'];
+        });
+
+        // Assign Rank
+        foreach ($regionalLeaderboard as $idx => &$rItem) {
+            $rItem['rank'] = $idx + 1;
+        }
+        unset($rItem);
+
+        return $regionalLeaderboard;
+    }
+
+    /**
      * Admin creates a new branch store account.
      */
     public function storeBranch(Request $request)
@@ -287,17 +375,37 @@ class DashboardController extends Controller
             'store_name' => 'required|string|max:255|unique:users,store_name',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6',
+            'region_id' => 'nullable|exists:regions,id',
+            'pin' => 'nullable|string|size:6',
         ]);
 
-        User::create([
-            'name' => 'Staf ' . str_replace('Toko ', '', $request->store_name),
+        $pin = $request->input('pin', '444444');
+
+        $staff = User::create([
+            'name' => 'Staf ' . $request->store_name,
             'email' => $request->email,
             'password' => \Illuminate\Support\Facades\Hash::make($request->password),
             'role' => 'staff',
             'store_name' => $request->store_name,
+            'region_id' => $request->region_id,
+            'pin' => $pin,
         ]);
 
-        return redirect()->back()->with('success', 'Cabang "' . $request->store_name . '" berhasil ditambahkan.');
+        // Auto create Manager account for this store
+        $slug = \Illuminate\Support\Str::slug(str_replace('Yogya ', '', $request->store_name));
+        User::updateOrCreate(
+            ['email' => 'manager.' . $slug . '@merchcontrol.id'],
+            [
+                'name' => 'Manager ' . $request->store_name,
+                'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+                'role' => 'manager',
+                'store_name' => $request->store_name,
+                'region_id' => $request->region_id,
+                'pin' => '333333',
+            ]
+        );
+
+        return redirect()->back()->with('success', 'Cabang "' . $request->store_name . '" & akun Manager berhasil ditambahkan.');
     }
 
     /**
@@ -313,19 +421,34 @@ class DashboardController extends Controller
             'store_name' => 'required|string|max:255|unique:users,store_name,' . $user->id,
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:6',
+            'region_id' => 'nullable|exists:regions,id',
+            'pin' => 'nullable|string|size:6',
         ]);
 
+        $oldStoreName = $user->store_name;
+
         $data = [
-            'name' => 'Staf ' . str_replace('Toko ', '', $request->store_name),
+            'name' => 'Staf ' . $request->store_name,
             'email' => $request->email,
             'store_name' => $request->store_name,
+            'region_id' => $request->region_id,
         ];
 
         if ($request->filled('password')) {
             $data['password'] = \Illuminate\Support\Facades\Hash::make($request->password);
         }
+        if ($request->filled('pin')) {
+            $data['pin'] = $request->pin;
+        }
 
         $user->update($data);
+
+        // Update associated Manager account
+        User::where('role', 'manager')->where('store_name', $oldStoreName)->update([
+            'store_name' => $request->store_name,
+            'name' => 'Manager ' . $request->store_name,
+            'region_id' => $request->region_id,
+        ]);
 
         return redirect()->back()->with('success', 'Cabang "' . $request->store_name . '" berhasil diperbarui.');
     }
@@ -339,8 +462,12 @@ class DashboardController extends Controller
             return redirect()->back()->with('error', 'Akses ditolak.');
         }
 
+        $storeName = $user->store_name;
+        
+        // Delete Manager account for this store as well
+        User::where('role', 'manager')->where('store_name', $storeName)->delete();
         $user->delete();
 
-        return redirect()->back()->with('success', 'Cabang berhasil dihapus.');
+        return redirect()->back()->with('success', 'Cabang "' . $storeName . '" & akun Manager berhasil dihapus.');
     }
 }

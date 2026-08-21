@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Submission;
 use App\Models\Theme;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -17,7 +18,9 @@ class ThemeController extends Controller
     {
         $this->checkAdmin();
         $themes = Theme::orderBy('created_at', 'desc')->get();
-        return view('themes.index', compact('themes'));
+        $submissions = Submission::with('theme')->orderBy('updated_at', 'desc')->get();
+        $pendingSubmissionsCount = $submissions->where('status', 'pending')->count();
+        return view('themes.index', compact('themes', 'submissions', 'pendingSubmissionsCount'));
     }
 
     /**
@@ -46,9 +49,22 @@ class ThemeController extends Controller
             'colors' => 'nullable|array',
             'colors.*' => 'nullable|string|size:7', // e.g. #ffffff
             'target_branches' => 'nullable|array',
+            'photo_slot_labels' => 'nullable|array',
         ]);
 
-        $data = $request->except(['guideline_image', 'colors', 'target_branches']);
+        $data = $request->except(['guideline_image', 'colors', 'target_branches', 'photo_slot_labels']);
+
+        // Handle photo slot labels dynamically (slot_1, slot_2, ..., slot_N)
+        $rawLabels = $request->input('photo_slot_labels', []);
+        $slotLabels = [];
+        if (is_array($rawLabels)) {
+            foreach ($rawLabels as $key => $val) {
+                if (!empty($key) && str_starts_with($key, 'slot_')) {
+                    $slotLabels[$key] = $val !== null ? trim($val) : '';
+                }
+            }
+        }
+        $data['photo_slot_labels'] = $slotLabels;
 
         // Handle target branches
         $targetBranches = $request->input('target_branches', ['all']);
@@ -107,9 +123,22 @@ class ThemeController extends Controller
             'colors' => 'nullable|array',
             'colors.*' => 'nullable|string|size:7',
             'target_branches' => 'nullable|array',
+            'photo_slot_labels' => 'nullable|array',
         ]);
 
-        $data = $request->except(['guideline_image', 'colors', 'target_branches']);
+        $data = $request->except(['guideline_image', 'colors', 'target_branches', 'photo_slot_labels']);
+
+        // Handle photo slot labels dynamically (slot_1, slot_2, ..., slot_N)
+        $rawLabels = $request->input('photo_slot_labels', []);
+        $slotLabels = [];
+        if (is_array($rawLabels)) {
+            foreach ($rawLabels as $key => $val) {
+                if (!empty($key) && str_starts_with($key, 'slot_')) {
+                    $slotLabels[$key] = $val !== null ? trim($val) : '';
+                }
+            }
+        }
+        $data['photo_slot_labels'] = $slotLabels;
 
         // Handle target branches
         $targetBranches = $request->input('target_branches', ['all']);

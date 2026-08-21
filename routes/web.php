@@ -7,6 +7,7 @@ use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ChecklistController;
+use App\Http\Controllers\StandardChecklistController;
 use App\Http\Controllers\VmPropController;
 use App\Http\Controllers\HelpController;
 
@@ -37,19 +38,41 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
     Route::post('/schedules/{theme}/update-dates', [ScheduleController::class, 'updateDates'])->name('schedules.update-dates');
     
-    // Checklist VM Routes
+    // Checklist Tema VM Routes
     Route::get('/checklists', [ChecklistController::class, 'index'])->name('checklists.index');
     Route::post('/checklists/templates', [ChecklistController::class, 'storeTemplate'])->name('checklists.templates.store');
     Route::delete('/checklists/templates/{template}', [ChecklistController::class, 'destroyTemplate'])->name('checklists.templates.destroy');
     Route::post('/checklists/submit', [ChecklistController::class, 'submitChecklist'])->name('checklists.submit');
 
+    // Checklist Standart VM Routes
+    Route::get('/standard-checklists', [StandardChecklistController::class, 'index'])->name('standard-checklists.index');
+    Route::post('/standard-checklists/submit', [StandardChecklistController::class, 'submitChecklist'])->name('standard-checklists.submit');
+    Route::post('/standard-checklists/finding', [StandardChecklistController::class, 'storeFinding'])->name('standard-checklists.finding');
+    Route::post('/standard-checklists/admin-notes', [StandardChecklistController::class, 'storeAdminNotes'])->name('standard-checklists.admin-notes');
+    Route::post('/standard-checklists/submit-fix', [StandardChecklistController::class, 'submitFix'])->name('standard-checklists.submit-fix');
+    Route::post('/standard-checklists/submit-proactive', [StandardChecklistController::class, 'submitProactive'])->name('standard-checklists.submit-proactive');
+    Route::post('/standard-checklists/verify-fix', [StandardChecklistController::class, 'verifyFix'])->name('standard-checklists.verify-fix');
+    Route::post('/standard-checklists/items', [StandardChecklistController::class, 'storeItem'])->name('standard-checklists.items.store');
+    Route::delete('/standard-checklists/items/{item}', [StandardChecklistController::class, 'destroyItem'])->name('standard-checklists.items.destroy');
+
     // Branch Store Management
     Route::post('/branches', [DashboardController::class, 'storeBranch'])->name('branches.store');
     Route::put('/branches/{user}', [DashboardController::class, 'updateBranch'])->name('branches.update');
     Route::delete('/branches/{user}', [DashboardController::class, 'destroyBranch'])->name('branches.destroy');
+
+    // Region Management (Admin Pusat)
+    Route::get('/regions', [\App\Http\Controllers\RegionController::class, 'index'])->name('regions.index');
+    Route::post('/regions', [\App\Http\Controllers\RegionController::class, 'store'])->name('regions.store');
+    Route::put('/regions/{region}', [\App\Http\Controllers\RegionController::class, 'update'])->name('regions.update');
+    Route::delete('/regions/{region}', [\App\Http\Controllers\RegionController::class, 'destroy'])->name('regions.destroy');
+    Route::post('/regions/{region}/assign-stores', [\App\Http\Controllers\RegionController::class, 'assignStores'])->name('regions.assign-stores');
     
     // Store Submission Routes
+    Route::get('/display-tema', [SubmissionController::class, 'index'])->name('display-tema.index');
+    Route::get('/regional-submissions', [SubmissionController::class, 'regionalIndex'])->name('regional-submissions.index');
     Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
+    Route::delete('/submissions/{submission}/photo/{slot}', [SubmissionController::class, 'deletePhoto'])->name('submissions.photo.destroy');
+    Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::post('/submissions/{submission}/review', [SubmissionController::class, 'review'])->name('submissions.review');
 
     // VM Props & Fixtures Inventory Routes
